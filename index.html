@@ -2,9 +2,8 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Property & Vehicle Maintenance Hub</title>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
         :root {
             --bg-primary: #0f172a;
@@ -203,23 +202,66 @@
             resize: vertical;
             line-height: 1.5;
         }
+        :root {color-scheme: dark}
+        body {padding-bottom:calc(76px + env(safe-area-inset-bottom, 0px))}
+        nav {padding-bottom:env(safe-area-inset-bottom,0px); text-align:center}
+        .header-inner,main {max-width:1040px;margin:auto}
+        .local-label {color:var(--text-muted);font-size:.8rem;margin-top:.35rem}
+        .nav-btn {min-width:0;padding-inline:.125rem;white-space:nowrap}
+        .nav-btn.active {background:#29384c}
+        .dashboard-grid, .category-grid {grid-template-columns:minmax(0,1fr);gap:1rem}
+        .dashboard-grid .card {margin:0}
+        .category-grid {display:grid}
+        .category-grid .card {min-width:0; margin:0}
+        .item-details {min-width:0;overflow-wrap:anywhere}
+        .action-links {flex-wrap:wrap;align-items:center}
+        .action-links a {display:inline-flex;min-height:40px;align-items:center;padding:0 .25rem;text-decoration:underline;text-underline-offset:3px}
+        .check-target {display:grid;place-items:center;flex:0 0 44px;min-height:44px;cursor:pointer;margin:0}
+        .check-target input {margin:0}
+        input[type=url] {width:100%;padding:.75rem;background:var(--bg-primary);border:1px solid var(--border);border-radius:8px;color:inherit;font-size:1rem}
+        input[type=date] {min-width:0}
+        #notice {padding:.7rem .85rem;border-left:3px solid var(--accent-blue);background:var(--bg-card);margin-bottom:1rem;border-radius:6px;overflow-wrap:anywhere}
+        #notice.error {border-color:var(--accent-warn)}
+        #tools {display:flex;flex-wrap:wrap;gap:.65rem;margin-top:1.15rem}
+        #tools button,.restore-label {font:inherit;color:var(--text-main);background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:.65rem .8rem;min-height:44px;margin:0;cursor:pointer}
+        .restore-label {display:inline-flex;align-items:center}
+        #restore {position:absolute;opacity:0;width:1px;height:1px;display:block}
+        #tools:has(#restore:focus-visible) .restore-label,:focus-visible {outline:2px solid var(--accent-blue);outline-offset:3px}
+        summary {font-weight:600;cursor:pointer;min-height:44px;display:list-item;align-content:center}
+        .audit {margin-bottom:1rem}
+        .optional {margin:-.25rem 0 .75rem;color:var(--text-muted)}
+        .empty {font-size:.9rem;color:var(--text-muted);line-height:1.5}
+        .empty button {display:block;min-height:44px;margin-top:.4rem;background:none;border:0;color:var(--accent-blue);text-decoration:underline;cursor:pointer}
+        @media(min-width:768px) {
+          body {padding-bottom:0}
+          nav {justify-content:center;padding-bottom:0}
+          .nav-btn {padding-inline:1rem}
+          .dashboard-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+          .category-grid {grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:start}
+        }
+        @media(max-width:350px) {.nav-btn {font-size:.72rem}.card-header h2{font-size:1.3rem}}
+        @media(max-width:767px) {
+          #notice:not([hidden]) {position:sticky;top:max(.5rem,env(safe-area-inset-top,0px));z-index:10}
+          html {scroll-padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+        }
     </style>
 </head>
 <body>
 
     <header>
-        <h1>Property Maintenance Hub</h1>
+        <div class="header-inner"><h1>Property Maintenance Hub</h1><p class="local-label">Local edition <span>·</span> Data stays in this browser</p></div>
     </header>
 
-    <nav>
-        <button class="nav-btn active" onclick="switchTab('dashboard')">Dashboard</button>
-        <button class="nav-btn" onclick="switchTab('home')">Home</button>
-        <button class="nav-btn" onclick="switchTab('car1')">Car 1</button>
-        <button class="nav-btn" onclick="switchTab('car2')">Car 2</button>
-        <button class="nav-btn" onclick="switchTab('scratchpad')">Scratchpad</button>
+    <nav aria-label="Maintenance sections">
+        <button class="nav-btn active" data-tab="dashboard">Dashboard</button>
+        <button class="nav-btn" data-tab="home">Home</button>
+        <button class="nav-btn" data-tab="car1">Car 1</button>
+        <button class="nav-btn" data-tab="car2">Car 2</button>
+        <button class="nav-btn" data-tab="scratchpad">Scratchpad</button>
     </nav>
 
     <main>
+        <p id="notice" role="status" hidden></p>
         <section id="view-dashboard" class="section-view active">
             <div class="dashboard-grid">
                 <div class="card">
@@ -245,37 +287,41 @@
         <section id="view-category" class="section-view">
             <h2 id="category-title" style="margin-bottom: 1rem;">Category Maintenance</h2>
             
-            <div class="card" style="border-left: 4px solid var(--accent-blue);">
-                <h3>Maintenance Audit</h3>
+            <details class="card audit">
+                <summary>Maintenance checklist</summary>
                 <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0.5rem 0;">Common service checks:</p>
                 <div id="questionnaire-box">
                     </div>
-            </div>
+            </details>
 
-            <div class="card">
+            <div class="category-grid">
+            <div class="card form-card">
                 <h3>Add Maintenance Item</h3>
                 <form id="add-item-form" style="margin-top: 1rem;" onsubmit="handleAddItem(event)">
                     <div class="form-group">
-                        <label>Item Name / Task</label>
-                        <input type="text" id="input-title" required placeholder="e.g., Change HVAC Air Filter">
+                        <label for="input-title">Task name</label>
+                        <input type="text" id="input-title" maxlength="180" required placeholder="e.g., Change HVAC Air Filter">
                     </div>
                     <div class="form-group">
-                        <label>Due Date</label>
+                        <label for="input-due-date">Due date</label>
                         <input type="date" id="input-due-date" required>
                     </div>
+                    <details class="optional">
+                    <summary>Repeat and links (optional)</summary>
                     <div class="form-group">
-                        <label>Recurrence Interval (Days)</label>
-                        <input type="number" id="input-recurrence" placeholder="e.g., 90">
+                        <label for="input-recurrence">Repeat every (days)</label>
+                        <input type="number" id="input-recurrence" min="1" max="36500" step="1" placeholder="e.g., 90">
                     </div>
                     <div class="form-group">
-                        <label>Replacement Part Link (URL)</label>
-                        <input type="text" id="input-part-link" placeholder="https://...">
+                        <label for="input-part-link">Replacement part URL</label>
+                        <input type="url" id="input-part-link" maxlength="2048" placeholder="https://...">
                     </div>
                     <div class="form-group">
-                        <label>Video Guide Link (URL)</label>
-                        <input type="text" id="input-video-link" placeholder="https://youtube.com/...">
+                        <label for="input-video-link">Video guide URL</label>
+                        <input type="url" id="input-video-link" maxlength="2048" placeholder="https://youtube.com/...">
                     </div>
-                    <button type="submit" class="btn-primary">Save Maintenance Item</button>
+                    </details>
+                    <button type="submit" class="btn-primary">Save task</button>
                 </form>
             </div>
 
@@ -283,172 +329,194 @@
                 <h3>Scheduled Tasks</h3>
                 <div id="category-item-list" style="margin-top: 1rem;"></div>
             </div>
+            </div>
         </section>
 
         <section id="view-scratchpad" class="section-view">
             <div class="card">
                 <h2>Scratchpad</h2>
-                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">Persistent free-form notes, specs, or quick measurements.</p>
-                <textarea id="scratchpad-area" class="scratchpad-input" placeholder="Type notes here..."></textarea>
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">Save notes, part numbers, or measurements on this device.</p>
+                <textarea id="scratchpad-area" aria-label="Scratchpad notes" class="scratchpad-input" placeholder="Type notes here..."></textarea>
                 <button class="btn-primary" style="margin-top: 1rem;" onclick="saveScratchpad()">Save Scratchpad</button>
             </div>
         </section>
+        <section id="tools" aria-label="Local data tools"><button type="button" id="backup">Export backup</button><label class="restore-label" for="restore">Import backup</label><input type="file" id="restore" accept=".json,application/json" hidden></section>
     </main>
 
     <script>
-        // Initialize Supabase Client
-        const SUPABASE_URL = 'YOUR_SUPABASE_URL';
-        const SUPABASE_KEY = 'YOUR_SUPABASE_ANON_KEY';
-        const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-        let activeCategory = 'home';
-
-        const categoryAudits = {
-            'home': [
-                "When was the last time you replaced the HVAC air filters?",
-                "Have you inspected your smoke detector batteries this year?",
-                "When was the water heater flushed last?"
-            ],
-            'car_1': [
-                "When was your last oil & filter change (miles/months)?",
-                "Have you checked your tire tread depth and pressure?",
-                "When were the cabin and engine air filters last replaced?"
-            ],
-            'car_2': [
-                "When was your last brake pad inspection?",
-                "When were the windshield wiper blades last changed?",
-                "Is the battery older than 3 years?"
-            ]
-        };
-
-        // Tab Switching Logic
-        function switchTab(tab) {
-            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
-            document.querySelectorAll('.section-view').forEach(view => view.classList.remove('active'));
-
-            if (tab === 'dashboard') {
-                document.getElementById('view-dashboard').classList.add('active');
-                loadDashboardData();
-            } else if (tab === 'scratchpad') {
-                document.getElementById('view-scratchpad').classList.add('active');
-                loadScratchpad();
-            } else {
-                activeCategory = tab === 'home' ? 'home' : tab === 'car1' ? 'car_1' : 'car_2';
-                document.getElementById('view-category').classList.add('active');
-                document.getElementById('category-title').innerText = tab.toUpperCase() + ' Maintenance';
-                renderQuestionnaire(activeCategory);
-                loadCategoryData(activeCategory);
-            }
-            event.target.classList.add('active');
-        }
-
-        // Render Dynamic Audit Questions
-        function renderQuestionnaire(cat) {
-            const container = document.getElementById('questionnaire-box');
-            container.innerHTML = categoryAudits[cat].map(q => `<p style="font-size: 0.9rem; margin-bottom: 0.4rem;">• ${q}</p>`).join('');
-        }
-
-        // Fetch & Display Dashboard Summary Data
-        async function loadDashboardData() {
-            const today = new Date().toISOString().split('T')[0];
-            const fourteenDaysLater = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
-
-            const { data: doNow } = await supabase.from('maintenance_items')
-                .select('*').eq('is_completed', false).lte('due_date', today);
-
-            const { data: doSoon } = await supabase.from('maintenance_items')
-                .select('*').eq('is_completed', false).gt('due_date', today).lte('due_date', fourteenDaysLater);
-
-            renderItemList('container-do-now', doNow || []);
-            renderItemList('container-do-soon', doSoon || []);
-        }
-
-        // Fetch & Display Category Data
-        async function loadCategoryData(cat) {
-            const { data } = await supabase.from('maintenance_items')
-                .select('*').eq('category', cat).order('due_date', { ascending: true });
-            renderItemList('category-item-list', data || []);
-        }
-
-        // Render Item HTML Helper
-        function renderItemList(targetId, items) {
-            const container = document.getElementById(targetId);
-            if (items.length === 0) {
-                container.innerHTML = '<p style="color: var(--text-muted); font-size:0.85rem;">No tasks found.</p>';
-                return;
-            }
-            container.innerHTML = items.map(item => `
-                <div class="item-row">
-                    <input type="checkbox" ${item.is_completed ? 'checked' : ''} onchange="toggleComplete('${item.id}', this.checked, ${item.recurrence_days}, '${item.due_date}')">
-                    <div class="item-details">
-                        <div class="item-title">${item.title}</div>
-                        <div class="item-meta">Due: ${item.due_date} ${item.recurrence_days ? `(Every ${item.recurrence_days}d)` : ''}</div>
-                        <div class="action-links">
-                            ${item.replacement_link ? `<a href="${item.replacement_link}" target="_blank">Order Part</a>` : ''}
-                            ${item.tutorial_video_link ? `<a href="${item.tutorial_video_link}" target="_blank">Watch Guide</a>` : ''}
-                        </div>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        // Add Item Handler
-        async function handleAddItem(e) {
-            e.preventDefault();
-            const newItem = {
-                title: document.getElementById('input-title').value,
-                due_date: document.getElementById('input-due-date').value,
-                recurrence_days: parseInt(document.getElementById('input-recurrence').value) || null,
-                replacement_link: document.getElementById('input-part-link').value || null,
-                tutorial_video_link: document.getElementById('input-video-link').value || null,
-                category: activeCategory
-            };
-
-            await supabase.from('maintenance_items').insert([newItem]);
-            document.getElementById('add-item-form').reset();
-            loadCategoryData(activeCategory);
-        }
-
-        // Task Completion & Auto-Rescheduling Handler
-        async function toggleComplete(id, completed, recurrenceDays, currentDueDate) {
-            if (completed && recurrenceDays) {
-                // Calculate next due date automatically
-                const nextDate = new Date();
-                nextDate.setDate(nextDate.getDate() + recurrenceDays);
-                const nextDueDateStr = nextDate.toISOString().split('T')[0];
-
-                await supabase.from('maintenance_items').update({
-                    last_serviced: new Date().toISOString().split('T')[0],
-                    due_date: nextDueDateStr,
-                    is_completed: false
-                }).eq('id', id);
-            } else {
-                await supabase.from('maintenance_items').update({ is_completed: completed }).eq('id', id);
-            }
-            
-            // Refresh layout
-            const currentTab = document.querySelector('.section-view.active').id;
-            if(currentTab === 'view-dashboard') loadDashboardData();
-            else loadCategoryData(activeCategory);
-        }
-
-        // Scratchpad Actions
-        async function loadScratchpad() {
-            const { data } = await supabase.from('scratchpad').select('content').limit(1).single();
-            if (data) document.getElementById('scratchpad-area').value = data.content;
-        }
-
-        async function saveScratchpad() {
-            const content = document.getElementById('scratchpad-area').value;
-            const { data } = await supabase.from('scratchpad').select('id').limit(1);
-            
-            if (data && data.length > 0) {
-                await supabase.from('scratchpad').update({ content, updated_at: new Date() }).eq('id', data[0].id);
-            } else {
-                await supabase.from('scratchpad').insert([{ content }]);
-            }
-            alert('Scratchpad saved.');
-        }
+'use strict';
+const key = 'maintenance-hub-local-v1';
+const categories = {home:'Home', car1:'Car 1', car2:'Car 2'};
+const audit = {
+  home:['When were the HVAC filters replaced?', 'Have you checked the smoke detector batteries?', 'When was the water heater last serviced?'],
+  car1:['When was the last oil and filter change?', 'Have you checked tire pressure and tread?', 'When were the cabin and engine filters replaced?'],
+  car2:['When were the brake pads inspected?', 'When were the wiper blades last changed?', 'How old is the battery?']
+};
+const $=id=>document.getElementById(id);
+let state={version:1,items:[],scratchpad:''};
+let activeTab='dashboard';
+let formCategory='home';
+let writeBlocked=false;
+function show(text,error=false){
+  const node=$('notice'); node.hidden=!text; node.textContent=text; node.classList.toggle('error',error);
+}
+function day(date=new Date(),offset=0){
+  const d=new Date(date);d.setDate(d.getDate()+offset);
+  return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+}
+function validDay(value){
+  if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
+  const d=new Date(value+'T12:00:00');
+  return !Number.isNaN(d.valueOf())&&day(d)===value;
+}
+function niceDate(value){
+  return new Intl.DateTimeFormat(undefined,{dateStyle:'medium'}).format(new Date(value+'T12:00:00'));
+}
+function urlOrEmpty(value){
+  if(!value)return '';
+  if(typeof value!=='string'||value.length>2048) throw Error('Use a valid http:// or https:// link.');
+  let url;
+  try {url=new URL(value);} catch {throw Error('Use a valid http:// or https:// link.');}
+  if(!['http:','https:'].includes(url.protocol))throw Error('Use a valid http:// or https:// link.');
+  return url.href;
+}
+function normalize(raw){
+  if(!raw||raw.version!==1||!Array.isArray(raw.items)||raw.items.length>10000||typeof raw.scratchpad!=='string')
+    throw Error('This is not a Maintenance Hub local backup.');
+  const seen=new Set();
+  const items=raw.items.map(x=>{
+    if(!x||typeof x.id!=='string'||!x.id||seen.has(x.id)||typeof x.title!=='string'||!x.title.trim()||x.title.length>180||
+      !Object.hasOwn(categories,x.category)||!validDay(x.due)||typeof x.completed!=='boolean'||
+      !(x.lastServiced===null||validDay(x.lastServiced))||!(x.repeat===null||(Number.isInteger(x.repeat)&&x.repeat>=1&&x.repeat<=36500)))
+      throw Error('The backup contains an invalid task.');
+    seen.add(x.id);
+    return {id:x.id,title:x.title,category:x.category,due:x.due,completed:x.completed,lastServiced:x.lastServiced,repeat:x.repeat,part:urlOrEmpty(x.part),video:urlOrEmpty(x.video)};
+  });
+  return {version:1,items,scratchpad:raw.scratchpad};
+}
+function persist(next,restoring=false){
+  if(writeBlocked&&!restoring){show('Could not read the saved data. Import a known backup before saving changes.',true);return false;}
+  try {localStorage.setItem(key,JSON.stringify(next)); state=next;writeBlocked=false;return true;}
+  catch {show('Could not save in this browser. Your previous data was not replaced.',true);return false;}
+}
+try {
+  const stored=localStorage.getItem(key);
+  if(stored)state=normalize(JSON.parse(stored));
+} catch {
+  writeBlocked=true;
+  show('Could not read saved data. Use Import backup to recover a saved copy.',true);
+}
+function make(tag, className, text){
+  const el=document.createElement(tag);if(className)el.className=className;if(text!==undefined)el.textContent=text;return el;
+}
+function switchTab(tab){
+  if(tab!=='dashboard'&&tab!=='scratchpad'&&!Object.hasOwn(categories,tab))return;
+  if(Object.hasOwn(categories,tab)&&formCategory!==tab){
+    const form=$('add-item-form');
+    if([...form.elements].some(el=>el.tagName==='INPUT'&&el.value)&&
+       !confirm('Discard the unsaved task before switching categories?'))return;
+    form.reset(); form.querySelector('.optional').open=false; formCategory=tab;
+  }
+  activeTab=tab;
+  document.querySelectorAll('[data-tab]').forEach(btn=>{
+    const on=btn.dataset.tab===tab;btn.classList.toggle('active',on);
+    if(on)btn.setAttribute('aria-current','page');else btn.removeAttribute('aria-current');
+  });
+  const view=Object.hasOwn(categories,tab)?'category':tab;
+  document.querySelectorAll('.section-view').forEach(section=>section.classList.toggle('active',section.id==='view-'+view));
+  if(view==='category'){
+    $('category-title').textContent=categories[tab]+' maintenance';
+    $('questionnaire-box').replaceChildren(...audit[tab].map(s=>make('p','empty','• '+s)));
+  }
+  render();
+}
+function renderList(id,items,empty,link=false){
+  const list=$(id);
+  list.replaceChildren();
+  if(!items.length){
+    const msg=make('div','empty',empty);
+    if(link){
+      const add=make('button','', 'Add a home task');
+      add.type='button';add.onclick=()=>{switchTab('home');if(activeTab==='home')$('input-title').focus();};msg.append(add);
+    }
+    list.append(msg);
+    return;
+  }
+  const dashboard=id!=='category-item-list';
+  for(const x of [...items].sort((a,b)=>Number(a.completed)-Number(b.completed)||a.due.localeCompare(b.due))){
+    const row=make('div','item-row'), target=make('label','check-target');
+    const box=make('input');
+    box.type='checkbox';box.checked=x.completed;box.setAttribute('aria-label',(x.completed?'Reopen ':'Complete ')+x.title);
+    box.onchange=()=>complete(x.id,box);
+    target.append(box);
+    const details=make('div','item-details');
+    const meta=[dashboard?categories[x.category]:null,'Due '+niceDate(x.due),x.repeat?'Repeats every '+x.repeat+' days':null,x.lastServiced?'Last serviced '+niceDate(x.lastServiced):null].filter(Boolean);
+    details.append(make('div','item-title',x.title),make('div','item-meta',meta.join(' · ')));
+    const links=make('div','action-links');
+    for(const [href,label] of [[x.part,'Order part'],[x.video,'Watch guide']]){
+      if(!href)continue;
+      const a=make('a','',label);a.href=href;a.target='_blank';a.rel='noopener noreferrer';links.append(a);
+    }
+    if(links.childElementCount)details.append(links);
+    row.append(target,details);list.append(row);
+  }
+}
+function render(){
+  if(activeTab==='dashboard'){
+    const today=day(), next=day(new Date(),14);
+    const all=state.items.filter(x=>!x.completed);
+    renderList('container-do-now',all.filter(x=>x.due<=today),'Nothing due today or overdue.',state.items.length===0);
+    renderList('container-do-soon',all.filter(x=>x.due>today&&x.due<=next),'Nothing due in the next 14 days.');
+  }else if(Object.hasOwn(categories,activeTab)){
+    renderList('category-item-list',state.items.filter(x=>x.category===activeTab),'No tasks yet in this category.');
+  }
+}
+function handleAddItem(e){
+  e.preventDefault();
+  const title=$('input-title').value.trim(), due=$('input-due-date').value;
+  const repeat=$('input-recurrence').valueAsNumber||null;
+  if(!title||!validDay(due)){show('Enter a task name and a valid due date.',true);return;}
+  try {
+    const row={id:globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2),title,category:activeTab,due,repeat,
+      part:urlOrEmpty($('input-part-link').value.trim()),video:urlOrEmpty($('input-video-link').value.trim()),completed:false,lastServiced:null};
+    if(!persist({...state,items:[...state.items,row]}))return;
+    e.target.reset();e.target.querySelector('.optional').open=false;
+    render();show('Task saved in this browser.');
+  } catch(err){show(err.message,true);}
+}
+function complete(id,box){
+  const old=state.items.find(x=>x.id===id);
+  if(!old)return;
+  const now=new Date();
+  const next=box.checked?{...old,lastServiced:day(now),completed:!old.repeat,...(old.repeat?{due:day(now,old.repeat)}:{})}:{...old,completed:false};
+  if(!validDay(next.due)){box.checked=old.completed;show('The next due date is out of range.',true);return;}
+  if(!persist({...state,items:state.items.map(x=>x.id===id?next:x)})){box.checked=old.completed;return;}
+  render();
+  show(next.completed?'Task completed.':(old.repeat&&!old.completed?'Task completed. Next due '+niceDate(next.due)+'.':'Task reopened.'));
+}
+function saveScratchpad(){
+  if(persist({...state,scratchpad:$('scratchpad-area').value}))show('Scratchpad saved in this browser.');
+}
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
+$('scratchpad-area').value=state.scratchpad;
+$('backup').addEventListener('click',()=>{
+  if(writeBlocked){show('The saved data could not be read. No backup was downloaded.',true);return;}
+  const href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));
+  const a=make('a');a.href=href;a.download='maintenance-backup-'+day()+'.json';document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(href),1000);
+});
+$('restore').addEventListener('change',async e=>{
+  const file=e.target.files[0];e.target.value='';if(!file)return;
+  try {
+    if(file.size>5000000)throw Error('This backup is too large.');
+    const next=normalize(JSON.parse(await file.text()));
+    if(!confirm('Replace the local tasks and notes with this backup?'))return;
+    if(persist(next,true)){
+      $('scratchpad-area').value=state.scratchpad;render();show('Backup restored in this browser.');
+    }
+  }catch(err){show('Backup not imported. '+err.message,true);}
+});
+switchTab('dashboard');
     </script>
 </body>
 </html>
