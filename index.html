@@ -1,454 +1,217 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Property & Vehicle Maintenance Hub</title>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <style>
-        :root {
-            --bg-primary: #0f172a;
-            --bg-card: #1e293b;
-            --bg-hover: #334155;
-            --accent-blue: #38bdf8;
-            --accent-green: #4ade80;
-            --accent-warn: #fbbf24;
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
-            --border: #334155;
-            --radius: 12px;
-            --touch-target: 48px;
-        }
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Property & Vehicle Maintenance Hub</title>
+<style>
+:root{color-scheme:dark;--bg:#0f172a;--panel:#182638;--line:#314459;--ink:#ecf5fd;--muted:#a3b5c9;--blue:#53c6ed;--green:#76e1aa;--amber:#f8c66c;--red:#ff9189;font-family:system-ui,-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);padding-bottom:76px}button,input,select,textarea{font:inherit;color:inherit}button,a,input,select,textarea{outline-offset:3px}button{border:1px solid var(--line);background:#22364a;border-radius:9px;padding:9px 13px;min-height:42px;font-weight:650;cursor:pointer}button:hover{border-color:var(--blue)}button.primary{background:#42b7e3;color:#102236;border-color:#74d5f8}button.good{background:#1d5146;color:#a1f1c6;border-color:#3c8b76}button.danger{color:var(--red)}button[aria-pressed=true],nav button.active{background:#233d53;color:var(--blue);border-color:#55b8dd}button:disabled{opacity:.55;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--blue)}a{color:#8ad8f5}h1,h2,h3,p{margin:0}h1{font-size:1.23rem}h2{font-size:1.25rem}h3{font-size:1.02rem}.help,.muted{font-size:.85rem;line-height:1.5;color:var(--muted)}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border-bottom:1px solid var(--line);background:#152334}.brand{display:flex;align-items:center;gap:10px}.brand-icon{font-size:1.35rem;background:#223d51;border-radius:11px;padding:8px;color:var(--blue)}.status{font-size:.8rem;color:var(--green);text-align:right}.layout{max-width:1280px;margin:auto;padding:18px}.nav{position:fixed;bottom:0;left:0;right:0;background:#182638;border-top:1px solid var(--line);z-index:20;display:flex;gap:3px;justify-content:center;padding:5px 7px max(5px,env(safe-area-inset-bottom))}.nav button{flex:1;max-width:180px;background:transparent;border:1px solid transparent;color:var(--muted);padding:6px 4px;border-radius:9px;font-size:.76rem;display:grid;gap:2px;justify-items:center;min-width:0}.nav .icon{font-size:1.18rem}.nav button.active{color:var(--blue);background:#223d53;border-color:#34576b}.page[hidden], [hidden]{display:none!important}.page-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:15px;flex-wrap:wrap}.page-head p{margin-top:5px;max-width:65ch}.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px;min-width:0;margin-bottom:14px}.card h2,.card h3{margin-bottom:8px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}.stat{background:#1b2b3d;border:1px solid var(--line);padding:13px;border-radius:12px}.stat strong{font-size:1.65rem;display:block}.stat span{font-size:.75rem;color:var(--muted)}.now{color:var(--amber)}.soon{color:var(--blue)}.ok{color:var(--green)}.asset-tile{display:grid;gap:8px;min-width:0}.asset-tile strong{font-size:1.1rem}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.row.between{justify-content:space-between}.field{display:grid;gap:5px;font-size:.85rem;color:var(--muted);min-width:0}.field input,.field select,.field textarea,input[type=search],select{background:#0f1d2e;border:1px solid #3d536a;border-radius:8px;padding:10px;min-height:42px;width:100%;min-width:0;color:var(--ink)}textarea{min-height:120px;resize:vertical}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.span2{grid-column:1/-1}.sub{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.sub button{font-size:.84rem;flex:1}.asset-workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}.model-card{position:sticky;top:12px;min-width:0}.model-controls{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.model-controls button{font-size:.8rem;min-height:40px}.viewer{background:#101c2c;border:1px solid #3c556c;border-radius:12px;overflow:hidden;position:relative}.viewer canvas{width:100%;height:340px;display:block;touch-action:none;cursor:grab}.viewer canvas:active{cursor:grabbing}.model-legend{font-size:.8rem;color:var(--muted);line-height:1.5;margin-top:8px}.systems{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}.systems button{font-size:.76rem;padding:7px 10px;min-height:34px}.library-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.library-controls input[type=search]{grid-column:1/-1}.group-title{font-size:.86rem;color:var(--blue);font-weight:750;margin:14px 0 6px}.task{display:grid;gap:7px;padding:11px 0;border-bottom:1px solid var(--line)}.task:last-child{border-bottom:0}.task .name{font-weight:650;font-size:.94rem;line-height:1.35}.task .interval{font-size:.8rem;color:var(--muted)}.task .row button{font-size:.78rem;padding:7px 10px;min-height:34px}.badge{font-weight:650;display:inline-block;border-radius:6px;padding:3px 6px;font-size:.7rem;background:#243c51;color:#b6d9ef}.badge.warn{color:#ffd198;background:#493b29}.badge.green{color:#9de7c3;background:#21453c}.empty{padding:12px;border:1px dashed #3d5265;border-radius:10px;font-size:.9rem;color:var(--muted)}.accent{border-left:4px solid var(--blue)}.tips{display:grid;gap:8px;line-height:1.45;font-size:.87rem}.task-detail{margin:12px 0;display:grid;gap:9px}.summary-note{color:var(--muted);font-size:.85rem;line-height:1.5}.divider{height:1px;background:var(--line);margin:10px 0}.history-row{padding:8px 0;border-bottom:1px solid var(--line);font-size:.85rem}.history-row strong{font-size:.9rem}.pill{border-radius:99px;padding:5px 9px;background:#22364a;font-size:.76rem;color:var(--muted)}dialog{width:min(94vw,540px);max-height:90dvh;overflow:auto;border:1px solid var(--line);border-radius:15px;background:var(--panel);color:var(--ink);padding:16px;box-shadow:0 18px 75px #0009}dialog::backdrop{background:#030a12b0}dialog h2{margin:0 0 10px}.dialog-head{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:8px}.dialog-head button{min-height:36px}.err{color:var(--red);font-size:.84rem;min-height:1em}.footer{font-size:.78rem;color:var(--muted);line-height:1.4;text-align:center;padding:12px 4px}summary{cursor:pointer;font-size:.94rem;font-weight:650;padding:4px 0}.toast{position:fixed;bottom:74px;left:50%;transform:translateX(-50%);background:#1f4553;border:1px solid #7dc9dc;color:#eaffff;padding:10px 14px;border-radius:9px;box-shadow:0 5px 20px #0006;z-index:100;min-width:min(320px,90vw);max-width:92vw;font-size:.85rem}
+@media(min-width:800px){body{padding-bottom:0}.nav{position:static;justify-content:flex-start;padding:5px 20px;border-top:0;border-bottom:1px solid var(--line)}.nav button{display:flex;align-items:center;justify-content:center;gap:7px;flex:0 1 180px;font-size:.9rem}.toast{bottom:22px}.top{padding-inline:24px}}
+@media(max-width:799px){.layout{padding:12px}.top{padding:12px}.top h1{font-size:1.05rem}.status{font-size:.72rem}.asset-workspace,.grid{grid-template-columns:1fr}.model-card{position:static}.viewer canvas{height:290px}.stats{gap:6px}.stat{padding:8px}.stat strong{font-size:1.35rem}.card{padding:12px}.page-head{margin-bottom:10px}.library-controls{grid-template-columns:1fr 1fr}.fields{gap:8px}}
+</style></head><body>
+<header class="top"><div class="brand"><span class="brand-icon">⚙</span><div><h1>Maintenance Hub</h1><p class="help">Home & vehicles</p></div></div><span class="status" id="save-status">Saved locally</span></header>
+<nav class="nav" aria-label="Sections"><button data-tab="dashboard" class="active"><span class="icon">⌂</span>Dashboard</button><button data-tab="home"><span class="icon">🏠</span>Home</button><button data-tab="car_1"><span class="icon">🚗</span>Accord</button><button data-tab="car_2"><span class="icon">🚙</span>Tucson</button><button data-tab="scratchpad"><span class="icon">▤</span>Notes</button></nav>
+<main class="layout"><section id="view-dashboard" class="page">
+<div class="page-head"><div><h2>Your maintenance dashboard</h2><p class="muted">Keep track of your home, both cars, due dates and service history.</p></div><button id="dash-add" class="primary">+ Add task</button></div>
+<div class="stats"><div class="stat"><strong class="now" id="due-count">0</strong><span>Due now</span></div><div class="stat"><strong class="soon" id="soon-count">0</strong><span>Next 14 days / 500 mi</span></div><div class="stat"><strong class="ok" id="done-count">0</strong><span>Recorded services</span></div></div>
+<div id="assets" class="grid"></div><div class="grid"><article class="card"><h3 class="now">Do now</h3><div id="due-list"></div></article><article class="card"><h3 class="soon">Do soon</h3><div id="soon-list"></div></article></div>
+<article class="card accent"><h3>Recommended starting point</h3><p class="muted">Open Home or either vehicle to browse the maintenance library and add your real due dates. Nothing is marked serviced just because it is in the library.</p><div class="row" style="margin-top:10px"><button data-go="home">Browse house checks</button><button data-go="car_1">Accord schedule</button><button data-go="car_2">Tucson schedule</button></div></article>
+</section>
+<section id="view-asset" class="page" hidden>
+<div class="page-head"><div><h2 id="asset-title"></h2><p id="asset-desc" class="muted"></p></div><button id="asset-new" class="primary">+ Add task</button></div>
+<article id="vehicle-profile" class="card" hidden><div class="row between"><h3>Vehicle profile</h3><span class="pill" id="mileage-state">Mileage not entered</span></div><div class="fields"><label class="field">Current odometer (miles)<input type="number" min="0" max="9999999" step="1" id="odometer" placeholder="Enter actual mileage"></label><label class="field">Engine / drivetrain<select id="powertrain"></select></label><label class="field span2">Driving conditions<select id="condition"><option value="unknown">Not sure — check manual</option><option value="normal">Normal</option><option value="severe">Severe / frequent short trips, dust, towing, etc.</option></select></label></div><div class="row" style="margin-top:8px"><button id="save-profile">Save vehicle profile</button><a id="manual-link" target="_blank" rel="noopener">Owner's manual / schedule</a></div><p class="help" id="vehicle-hint" style="margin-top:8px"></p></article>
+<div class="asset-workspace"><article class="card model-card"><div class="row between"><h3>3D explorer</h3><span class="badge" id="component-name">System cutaway</span></div><div class="model-controls"><button id="cut" aria-pressed="true">Cutaway</button><button id="isolate" aria-pressed="false">Focus part</button><button id="zoom-out" aria-label="Zoom out">−</button><button id="zoom-in" aria-label="Zoom in">+</button><button id="reset-camera">Reset</button></div><div class="viewer"><canvas id="scene" tabindex="0" aria-label="Drag to rotate, pinch or use plus/minus to zoom; tap a part to filter library"></canvas></div><p class="model-legend">Drag to orbit • pinch/scroll to zoom • right drag to pan • tap a part to filter. Drawings are general location guides, not your exact house or factory service diagrams.</p><div id="systems" class="systems"></div></article>
+<div><article class="card"><div class="row between"><h3>Maintenance library</h3><span class="pill" id="library-count"></span></div><div class="sub"><button id="show-library" aria-pressed="true">Browse checks</button><button id="show-scheduled" aria-pressed="false">Scheduled (<span id="scheduled-count">0</span>)</button></div>
+<div id="library-panel"><div class="library-controls"><input type="search" id="search" placeholder="Find filter, brake pads, gutters…" aria-label="Search checks"><select id="system-filter" aria-label="System"><option value="">All systems</option></select><select id="type-filter" aria-label="Check type"><option value="">All checks</option><option value="routine">Routine date reminders</option><option value="pro">Professional service</option><option value="optional">Optional equipment</option></select></div><p id="library-note" class="help">Suggested inspection reminders are editable. Use actual manuals for replacement intervals.</p><div class="row" style="margin:10px 0"><button id="starter" class="good">Add basic check reminders</button></div><div id="library-list"></div></div>
+<div id="scheduled-panel" hidden><div id="scheduled-list"></div></div></article></div></div></section>
+<section id="view-scratchpad" class="page" hidden><div class="page-head"><div><h2>Notes & service records</h2><p class="muted">Saved only in this browser. Export a backup before clearing data or moving to another device.</p></div></div><article class="card"><h3>Scratchpad</h3><label class="field">House measurements, part numbers, maintenance notes<textarea id="scratchpad-area" placeholder="Add private notes here…"></textarea></label><button id="save-notes" class="primary" style="margin-top:8px">Save notes</button></article><article class="card"><div class="row between"><h3>Service history</h3><select id="history-filter" aria-label="Filter history" style="width:auto"><option value="">All assets</option><option value="home">Home</option><option value="car_1">Accord</option><option value="car_2">Tucson</option></select></div><div id="history"></div></article><article class="card"><h3>Back up your data</h3><div class="row"><button id="export">Export JSON backup</button><button id="import">Import backup</button><input type="file" accept=".json,application/json" id="import-file" hidden></div><p class="help">Your dates, costs, mileage and notes are not stored on GitHub Pages. No account or database is configured.</p></article></section>
+<div class="footer">Planning and identification aid only. Follow your equipment/vehicle owner’s manuals; hire qualified technicians for electrical, gas, roof, high-voltage and safety-critical work.</div>
+</main>
+<dialog id="detail-dialog"><div class="dialog-head"><h2 id="detail-name"></h2><button data-close="detail-dialog">Close</button></div><div class="task-detail" id="detail-content"></div><div class="row"><button class="primary" id="detail-schedule">Schedule this check</button><button id="detail-view">Show in 3D</button></div></dialog>
+<dialog id="task-dialog"><div class="dialog-head"><h2 id="task-heading">Schedule a check</h2><button data-close="task-dialog">Cancel</button></div><p class="help" id="task-hint"></p><form id="task-form" class="fields" style="margin-top:10px"><label class="field span2">Asset<select id="task-asset"><option value="home">Home</option><option value="car_1">2017 Honda Accord</option><option value="car_2">2023 Hyundai Tucson Limited</option></select></label><label class="field span2">Task<input id="task-title" maxlength="130" required></label><label class="field">Next due date<input type="date" id="task-date"></label><label class="field">Repeat every (days)<input type="number" min="1" max="36500" id="task-days" placeholder="Optional"></label><label class="field mileage">Next due odometer<input type="number" min="0" max="9999999" id="task-mile" placeholder="Optional"></label><label class="field mileage">Repeat every (miles)<input type="number" min="1" max="999999" id="task-every-mile" placeholder="Optional"></label><label class="field span2">Part link (optional)<input type="url" id="task-part" placeholder="https://"></label><label class="field span2">Guide link (optional)<input type="url" id="task-guide" placeholder="https://"></label><p class="err span2" id="task-error"></p><button type="submit" class="primary span2">Save maintenance item</button></form></dialog>
+<dialog id="log-dialog"><div class="dialog-head"><h2 id="log-heading">Record service</h2><button data-close="log-dialog">Cancel</button></div><form id="log-form" class="fields"><label class="field">Date performed<input type="date" id="log-date" required></label><label class="field" id="log-mile-label">Odometer<input type="number" id="log-mile" min="0" max="9999999"></label><label class="field">Cost ($) optional<input type="number" id="log-cost" min="0" max="999999" step=".01"></label><label class="field span2">Notes / parts used<textarea id="log-notes" rows="3"></textarea></label><p class="help span2" id="log-hint"></p><p class="err span2" id="log-error"></p><button type="submit" class="good span2">Record & reschedule</button></form></dialog>
+<div id="toast" class="toast" role="status" hidden></div>
+<script>const SOURCES={"hvac":["ENERGY STAR HVAC checklist","https://www.energystar.gov/saveathome/heating-cooling/maintenance-checklist"],"home":["ENERGY STAR home maintenance guide","https://www.energystar.gov/sites/default/files/tools/13040-ES%20Homeowner%20Manual_2018_No%20CoBrand_Final-v1_REVISED.pdf"],"smoke":["U.S. Fire Administration smoke alarms","https://www.usfa.fema.gov/prevention/home-fires/prepare-for-fire/smoke-alarms/"],"co":["CPSC CO alarms","https://www.cpsc.gov/Safety-Education/Safety-Education-Centers/Carbon-Monoxide-Information-Center/CO-Alarms"],"dryer":["U.S. Fire Administration dryer safety","https://www.usfa.fema.gov/prevention/home-fires/prevent-fires/basement-and-garage/"],"electric":["CPSC GFCI testing","https://www.cpsc.gov/Newsroom/News-Releases/2011/Change-Smoke-and-Carbon-Monoxide-Alarm-Batteries-When-Changing-Clocks-This-WeekendCPSC-Also-Recommends-Consumers-Test-Their-Homes-Electrical-Safety-Equipment"],"water":["EPA WaterSense home maintenance","https://www.epa.gov/watersense/home-maintenance"],"septic":["EPA septic maintenance","https://www.epa.gov/septic/how-care-your-septic-system"],"well":["CDC well water testing","https://www.cdc.gov/drinking-water/safety/guidelines-for-testing-well-water.html"],"tires":["NHTSA TireWise","https://www.nhtsa.gov/vehicle-safety/tires"],"recall":["NHTSA recall lookup","https://www.nhtsa.gov/recalls"],"winter":["NHTSA winter driving tips","https://www.nhtsa.gov/winter-driving-tips"],"honda":["2017 Accord Maintenance Minder guide (sedan)","https://owners.honda.com/utility/download?path=%2Fstatic%2Fpdfs%2F2017%2FAccord+Sedan%2F2017_Accord4D_Maintenance_Minder_System.pdf"],"hmanual":["2017 Accord sedan owner’s manual","https://techinfo.honda.com/rjanisis/pubs/om/ah/at2a1717om/enu/at2a1717om.pdf"],"hyundai":["Hyundai official schedule","https://www.hyundaiusa.com/us/en/maintenance-schedule"],"hman":["Hyundai manuals and warranties","https://owners.hyundaiusa.com/us/en/resources/manuals-warranties"]};
+const HOME=[{"id":"home-filter","kind":"home","system":"hvac","title":"HVAC air filter","days":30,"interval":"Check monthly; replace per filter manual","action":"Find the filter at return grille or air handler. Match size and airflow arrow; replace if dirty.","src":"hvac","optional":"","pro":false},{"id":"home-hvac-service","kind":"home","system":"hvac","title":"Heating and cooling tune-up","days":365,"interval":"Annual check before heavy use","action":"Have qualified technician inspect heating and cooling equipment, coils, drain, combustion and electrical components.","src":"hvac","optional":"","pro":true},{"id":"home-condensate","kind":"home","system":"hvac","title":"Condensate drain and pan","days":90,"interval":"Quarterly review during cooling","action":"Look for standing water or leaks; get a blocked drain serviced.","src":"hvac","optional":"","pro":false},{"id":"home-condenser","kind":"home","system":"hvac","title":"Outdoor AC / heat pump","days":90,"interval":"Seasonal clearance review","action":"Clear leaves and vegetation outside according to required clearance. Do not open electrical panels.","src":"hvac","optional":"","pro":false},{"id":"home-vents","kind":"home","system":"hvac","title":"Air vents and returns","days":90,"interval":"Quarterly review","action":"Clean accessible grilles and keep furniture clear.","src":"hvac","optional":"","pro":false},{"id":"home-thermostat","kind":"home","system":"hvac","title":"Thermostat settings and batteries","days":180,"interval":"Seasonal review","action":"Check settings and replace removable batteries as specified.","src":"hvac","optional":"","pro":false},{"id":"home-humidifier","kind":"home","system":"hvac","title":"Humidifier / dehumidifier","days":30,"interval":"During use; see manual","action":"Review reservoir, filter, drain and cleaning procedure.","src":"home","optional":"If equipped","pro":false},{"id":"home-bathfan","kind":"home","system":"hvac","title":"Bathroom exhaust fan","days":180,"interval":"Twice yearly","action":"Check airflow and dust; switch off before cleaning accessible grille.","src":"home","optional":"","pro":false},{"id":"home-smoke-test","kind":"home","system":"safety","title":"Test smoke alarms","days":30,"interval":"Monthly","action":"Use each alarm's test button and make sure everyone can hear it. Never disable alarms.","src":"smoke","optional":"","pro":false},{"id":"home-smoke-batt","kind":"home","system":"safety","title":"Smoke alarm batteries","days":365,"interval":"Yearly for replaceable batteries","action":"Follow the device instructions; sealed batteries must not be opened.","src":"smoke","optional":"","pro":false},{"id":"home-smoke-age","kind":"home","system":"safety","title":"Smoke alarm replacement age","days":365,"interval":"Review yearly; typically 10-year replacement","action":"Read manufacture/replacement date; replace expired or malfunctioning alarms.","src":"smoke","optional":"","pro":false},{"id":"home-co-test","kind":"home","system":"safety","title":"Test carbon monoxide alarms","days":30,"interval":"Monthly","action":"Use test button. If alarm sounds, leave immediately and call emergency services from outside.","src":"co","optional":"","pro":false},{"id":"home-co-age","kind":"home","system":"safety","title":"CO alarm batteries and expiry","days":365,"interval":"Review yearly; follow device age","action":"Replace removable batteries and expired alarms according to model.","src":"co","optional":"","pro":false},{"id":"home-exting","kind":"home","system":"safety","title":"Fire extinguishers","days":30,"interval":"Monthly visual inspection","action":"Check accessible location, intact pin and gauge if fitted. Service if expired or discharged.","src":"home","optional":"","pro":false},{"id":"home-escape","kind":"home","system":"safety","title":"Escape plan and emergency supplies","days":180,"interval":"Twice yearly","action":"Check emergency routes, flashlights, contacts, and emergency kit. Practice exiting.","src":"smoke","optional":"","pro":false},{"id":"home-security","kind":"home","system":"safety","title":"Security system and sensors","days":90,"interval":"Quarterly review","action":"Check batteries, connectivity, and alerts.","src":"home","optional":"If equipped","pro":false},{"id":"home-gfci","kind":"home","system":"electrical","title":"GFCI outlet test","days":30,"interval":"Monthly; follow instructions","action":"Use TEST and RESET buttons per manufacturer's instructions. Call electrician if test fails.","src":"electric","optional":"","pro":false},{"id":"home-cords","kind":"home","system":"electrical","title":"Outlets, cords and power strips","days":90,"interval":"Quarterly visual inspection","action":"Look for heat damage, fraying, loose plates or overload; stop using damaged equipment.","src":"electric","optional":"","pro":false},{"id":"home-panel","kind":"home","system":"electrical","title":"Breaker panel exterior","days":365,"interval":"Annual visual inspection","action":"Keep access clear. Get help if corrosion, buzzing or heat marks; never remove panel cover.","src":"electric","optional":"","pro":true},{"id":"home-surge","kind":"home","system":"electrical","title":"Surge protector indicators","days":180,"interval":"Twice yearly and after storms","action":"Check status or replacement indicator.","src":"home","optional":"","pro":false},{"id":"home-fans","kind":"home","system":"electrical","title":"Ceiling fans / lights","days":180,"interval":"Twice yearly","action":"Turn off before cleaning; check wobble, damaged bulbs or loose mounting.","src":"home","optional":"","pro":false},{"id":"home-leaks","kind":"home","system":"plumbing","title":"Water leaks under sinks and fixtures","days":30,"interval":"Monthly visual check","action":"Look beneath sinks, toilets, and hoses for moisture or drips; address leaks promptly.","src":"water","optional":"","pro":false},{"id":"home-toilet","kind":"home","system":"plumbing","title":"Toilet flapper and running toilet","days":90,"interval":"Quarterly or when running","action":"Check for continuous flow or dye entering bowl from tank without flushing.","src":"water","optional":"","pro":false},{"id":"home-aerator","kind":"home","system":"plumbing","title":"Faucet and showerhead aerators","days":180,"interval":"Review twice yearly","action":"Check mineral buildup, leaks and reduced flow; use fixture instructions.","src":"water","optional":"","pro":false},{"id":"home-shutoff","kind":"home","system":"plumbing","title":"Main water shutoff","days":365,"interval":"Annual accessibility review","action":"Locate and label shut-offs. Do not force a seized valve; get it serviced.","src":"water","optional":"","pro":false},{"id":"home-caulk","kind":"home","system":"plumbing","title":"Tub, shower and sink seals","days":180,"interval":"Twice yearly visual review","action":"Look for gaps, loose grout or moisture around fixtures.","src":"home","optional":"","pro":false},{"id":"home-washerhose","kind":"home","system":"plumbing","title":"Washer supply hoses","days":180,"interval":"Twice yearly visual review","action":"Look for bulges, cracks and leaks; replace per hose/washer manual.","src":"home","optional":"","pro":false},{"id":"home-tank","kind":"home","system":"waterheater","title":"Tank water heater service","days":365,"interval":"Annual review; service per model","action":"Inspect exterior for leaks and corrosion. Ask professional about flushing, sediment, anode and safety valve service. Hot water and gas are hazardous.","src":"home","optional":"","pro":true},{"id":"home-anode","kind":"home","system":"waterheater","title":"Water heater anode and sediment","days":365,"interval":"Review annually; interval depends on model/water","action":"Ask a qualified technician to review tank condition and service history.","src":"home","optional":"Tank heater","pro":true},{"id":"home-tankless","kind":"home","system":"waterheater","title":"Tankless heater descaling","days":365,"interval":"Manual and water hardness determine service","action":"Ask qualified technician about descale and inlet filter maintenance.","src":"home","optional":"Tankless heater","pro":true},{"id":"home-softener","kind":"home","system":"waterheater","title":"Water softener salt and filter","days":30,"interval":"Check monthly or per manual","action":"Check salt level and service indicators; use specified material.","src":"home","optional":"If equipped","pro":false},{"id":"home-waterfilter","kind":"home","system":"waterheater","title":"Whole-house water filter","days":90,"interval":"Check indicator; replace per rated capacity","action":"Record filter model and rated gallons/months, and check leaks.","src":"water","optional":"If equipped","pro":false},{"id":"home-sump","kind":"home","system":"waterheater","title":"Sump pump and backup","days":90,"interval":"Before wet season; quarterly review","action":"Follow manual test procedure; check discharge and backup condition.","src":"home","optional":"If equipped","pro":false},{"id":"home-septic","kind":"home","system":"yard","title":"Septic system inspection","days":1095,"interval":"At least every 3 years; alternative systems often yearly","action":"Arrange professional inspection; never enter a septic tank.","src":"septic","optional":"Septic system","pro":true},{"id":"home-septic-pump","kind":"home","system":"yard","title":"Septic pumping","days":1095,"interval":"Review at 3 years; typically pump 3–5 years","action":"Confirm tank condition and previous service with provider.","src":"septic","optional":"Septic system","pro":true},{"id":"home-well","kind":"home","system":"yard","title":"Private well water test","days":365,"interval":"At least yearly; after flooding or repair","action":"Use certified lab for coliforms, nitrates, TDS and pH; ask local officials about other tests.","src":"well","optional":"Private well","pro":false},{"id":"home-lint","kind":"home","system":"laundry","title":"Dryer lint screen","days":0,"interval":"Every load","action":"Clean before or after each use. Do not operate without screen.","src":"dryer","optional":"","pro":false},{"id":"home-dryervent","kind":"home","system":"laundry","title":"Dryer exhaust vent","days":365,"interval":"Annual cleaning; sooner if drying slows","action":"Have vent duct cleaned; check exterior flap and signs of poor airflow.","src":"dryer","optional":"","pro":false},{"id":"home-washer","kind":"home","system":"laundry","title":"Washer drum, gasket and dispenser","days":30,"interval":"Monthly or cleaning-cycle indicator","action":"Use manufacturer's cleaning cycle and accessible filter instructions.","src":"home","optional":"","pro":false},{"id":"home-washerdrain","kind":"home","system":"laundry","title":"Washer drain filter","days":90,"interval":"Check manual interval","action":"Follow safe drain and cleaning procedure for your washer.","src":"home","optional":"If equipped","pro":false},{"id":"home-fridgecoil","kind":"home","system":"kitchen","title":"Refrigerator condenser and vents","days":180,"interval":"Twice yearly review","action":"Inspect accessible grille and ventilation, clean as model permits. Do not open sealed covers.","src":"home","optional":"","pro":false},{"id":"home-fridgefilter","kind":"home","system":"kitchen","title":"Refrigerator water filter","days":180,"interval":"Filter indicator or rated capacity","action":"Use correct filter and model-specific interval.","src":"home","optional":"If equipped","pro":false},{"id":"home-fridgeseal","kind":"home","system":"kitchen","title":"Fridge and freezer door seals","days":90,"interval":"Quarterly check","action":"Look for gaps, debris or frost and check temperature.","src":"home","optional":"","pro":false},{"id":"home-dishfilter","kind":"home","system":"kitchen","title":"Dishwasher filter and spray arms","days":30,"interval":"Monthly review","action":"Clean removable filter and accessible spray arms per manual.","src":"home","optional":"","pro":false},{"id":"home-dishseal","kind":"home","system":"kitchen","title":"Dishwasher seals and drain","days":180,"interval":"Twice yearly check","action":"Inspect around door and under sink for leaks or damage.","src":"water","optional":"","pro":false},{"id":"home-hood","kind":"home","system":"kitchen","title":"Range hood grease filter","days":30,"interval":"Monthly or more with heavy cooking","action":"Clean reusable filter or replace disposable media per manual.","src":"dryer","optional":"","pro":false},{"id":"home-oven","kind":"home","system":"kitchen","title":"Oven and cooktop","days":90,"interval":"Quarterly review","action":"Clean spills when cool; stop use if damaged, gas smell or electrical fault.","src":"home","optional":"","pro":false},{"id":"home-disposal","kind":"home","system":"kitchen","title":"Garbage disposal and drain","days":90,"interval":"Quarterly check","action":"Look for leaks or abnormal noise. Never reach inside or service energized disposal.","src":"water","optional":"If equipped","pro":false},{"id":"home-microwave","kind":"home","system":"kitchen","title":"Microwave vents and door seal","days":90,"interval":"Quarterly check","action":"Clean accessible vents; stop use if door is damaged. Never open cabinet.","src":"home","optional":"","pro":false},{"id":"home-roof","kind":"home","system":"roof","title":"Roof shingles and flashing","days":180,"interval":"Spring/fall and after severe storms","action":"Inspect from ground for missing shingles or stains; use roofer for roof access.","src":"home","optional":"","pro":false},{"id":"home-gutters","kind":"home","system":"roof","title":"Gutters and downspouts","days":180,"interval":"Spring/fall and after leaf buildup","action":"Check blockage and overflow; verify drainage away from foundation. Use safe access or a professional.","src":"home","optional":"","pro":false},{"id":"home-attic","kind":"home","system":"roof","title":"Attic moisture and ventilation","days":180,"interval":"Seasonal visual check","action":"Look for damp insulation, pests and stains from safe access.","src":"home","optional":"","pro":false},{"id":"home-chimney","kind":"home","system":"roof","title":"Chimney and fireplace","days":365,"interval":"Annual professional review before use","action":"Arrange chimney inspection and cleaning when needed; do not use damaged flue.","src":"smoke","optional":"If equipped","pro":true},{"id":"home-siding","kind":"home","system":"exterior","title":"Exterior siding, trim and paint","days":180,"interval":"Twice yearly","action":"Look for failed paint, open joints, rot or water entry.","src":"home","optional":"","pro":false},{"id":"home-weatherstrip","kind":"home","system":"exterior","title":"Door and window weather seals","days":180,"interval":"Spring/fall","action":"Inspect drafts, gaps and brittle seals; ensure windows close.","src":"home","optional":"","pro":false},{"id":"home-windows","kind":"home","system":"exterior","title":"Window screens, tracks, weep holes","days":180,"interval":"Twice yearly","action":"Clear accessible tracks and drainage; inspect screen condition.","src":"home","optional":"","pro":false},{"id":"home-foundation","kind":"home","system":"exterior","title":"Foundation and grading","days":180,"interval":"Seasonal and after storms","action":"Look for pooling, new cracks and settling; consult qualified professional on structural concerns.","src":"home","optional":"","pro":false},{"id":"home-pest","kind":"home","system":"exterior","title":"Pest and termite inspection","days":365,"interval":"Annual review","action":"Check accessible wood and moisture-prone areas; get professional assessment for signs of infestation.","src":"home","optional":"","pro":false},{"id":"home-deck","kind":"home","system":"exterior","title":"Deck, porch, stairs and railings","days":180,"interval":"Twice yearly","action":"Look for loose boards, rot or unstable rails; stop using unsafe structures.","src":"home","optional":"If equipped","pro":false},{"id":"home-concrete","kind":"home","system":"exterior","title":"Driveway, walkways and joints","days":180,"interval":"Seasonal review","action":"Inspect cracking, trip hazards and deteriorated seals.","src":"home","optional":"","pro":false},{"id":"home-trees","kind":"home","system":"yard","title":"Trees and branches near the home","days":180,"interval":"Spring/fall and after storms","action":"Observe dead or unstable limbs; ask an arborist about overhead hazards.","src":"home","optional":"","pro":false},{"id":"home-spigot","kind":"home","system":"yard","title":"Outdoor faucets and hoses","days":180,"interval":"Spring and before freezes","action":"Disconnect hoses before freezing; winterize to plumbing design.","src":"water","optional":"","pro":false},{"id":"home-irrigation","kind":"home","system":"yard","title":"Sprinklers and irrigation","days":180,"interval":"Start/end of watering season","action":"Check heads, leaks and controller; arrange winterization where needed.","src":"water","optional":"If equipped","pro":false},{"id":"home-mower","kind":"home","system":"yard","title":"Mower and yard equipment","days":365,"interval":"Before mowing season; manual interval","action":"Check oil, air filter, and blade per manual; disconnect power before service.","src":"home","optional":"If equipped","pro":false},{"id":"home-drain","kind":"home","system":"yard","title":"Yard drains and drainage","days":90,"interval":"Quarterly and after storms","action":"Clear surface debris and observe flow away from building.","src":"water","optional":"","pro":false},{"id":"home-garage","kind":"home","system":"garage","title":"Garage door safety reversal","days":30,"interval":"Monthly per opener manual","action":"Use manufacturer test method; stop use if reversal fails. Never adjust springs or cables.","src":"home","optional":"If equipped","pro":false},{"id":"home-garagewear","kind":"home","system":"garage","title":"Garage door tracks and rollers","days":180,"interval":"Twice yearly visual inspection","action":"Watch for damaged or noisy hardware. High-tension springs/cables require qualified technician.","src":"home","optional":"If equipped","pro":true},{"id":"home-locks","kind":"home","system":"exterior","title":"Exterior locks and hinges","days":180,"interval":"Twice yearly","action":"Check latches and smooth secure operation; lubricate as recommended.","src":"home","optional":"","pro":false},{"id":"home-storm","kind":"home","system":"yard","title":"Storm shelter and supplies","days":180,"interval":"Before spring storms and fall","action":"Clear access and check ventilation, flashlights and emergency supplies.","src":"home","optional":"If equipped","pro":false},{"id":"home-backup","kind":"home","system":"safety","title":"Emergency lights and backup power","days":180,"interval":"Spring/fall review","action":"Check supplies, battery dates, and generator manual. Keep generators outdoors far from openings.","src":"co","optional":"","pro":false}];
+const CAR=[{"id":"car-tirepressure","kind":"car","system":"wheels","title":"Cold tire pressure including spare","days":30,"interval":"Monthly and before trips","action":"Use door-jamb pressure rather than tire sidewall maximum; check all tires and equipped spare cold.","src":"tires","optional":"","pro":false},{"id":"car-tiretread","kind":"car","system":"wheels","title":"Tire tread and sidewalls","days":30,"interval":"Monthly and before trips","action":"Check depth, uneven wear, cuts and bulges. At 2/32 inch tread is worn out; damaged tires need prompt evaluation.","src":"tires","optional":"","pro":false},{"id":"car-tirerotate","kind":"car","system":"wheels","title":"Tire rotation","days":0,"interval":"Manufacturer schedule","action":"Follow exact car and tire guidance for pattern and interval; directional or staggered tires may differ.","src":"tires","optional":"","pro":true},{"id":"car-alignment","kind":"car","system":"wheels","title":"Wheel alignment and balance","days":0,"interval":"After uneven wear, pull, vibration or impact","action":"Have technician check alignment and balance promptly when symptoms arise.","src":"tires","optional":"","pro":true},{"id":"car-spare","kind":"car","system":"wheels","title":"Spare tire / inflator and tools","days":90,"interval":"Quarterly and before trips","action":"Check inflation or sealant expiry and jack/lug tools. Use only approved jacking points.","src":"tires","optional":"","pro":false},{"id":"car-engineoil","kind":"car","system":"engine","title":"Engine oil and filter","days":0,"interval":"Model-specific schedule","action":"Confirm correct oil grade and filter in manual. Log mileage and date; do not use a universal replacement interval.","src":"manual","optional":"","pro":true},{"id":"car-oillevel","kind":"car","system":"engine","title":"Engine oil level and leaks","days":30,"interval":"Monthly and before trips; manual may call for more often","action":"Check level using manual conditions. Sudden loss or warnings require diagnosis.","src":"manual","optional":"","pro":false},{"id":"car-enginefilter","kind":"car","system":"engine","title":"Engine air filter","days":0,"interval":"Manual schedule","action":"Locate air-filter housing and match filter to engine; dusty use may shorten interval.","src":"manual","optional":"","pro":false},{"id":"car-spark","kind":"car","system":"engine","title":"Spark plugs","days":0,"interval":"Engine-specific mileage","action":"Have plugs replaced with compatible type at scheduled mileage; diagnose misfires.","src":"manual","optional":"","pro":true},{"id":"car-belt","kind":"car","system":"engine","title":"Accessory drive belt","days":0,"interval":"Scheduled inspection","action":"Look externally for obvious wear with engine off; have belt and tension checked professionally.","src":"manual","optional":"","pro":true},{"id":"car-timing","kind":"car","system":"engine","title":"Timing belt or timing chain","days":0,"interval":"Engine-dependent; if equipped","action":"Identify engine. Timing belt replacement is distinct from chain service; use exact manual.","src":"manual","optional":"Engine dependent","pro":true},{"id":"car-valve","kind":"car","system":"engine","title":"Valve clearance and engine inspection","days":0,"interval":"Manufacturer schedule","action":"Follow engine service guidance; noises or rough idle warrant diagnosis.","src":"manual","optional":"","pro":true},{"id":"car-fuel","kind":"car","system":"engine","title":"Fuel lines, hoses and fuel cap","days":0,"interval":"Scheduled inspection","action":"Have fuel/vapor system inspected. If fuel smells strongly, stop safely and seek professional help.","src":"manual","optional":"","pro":true},{"id":"car-coolantlevel","kind":"car","system":"cooling","title":"Coolant reservoir level","days":30,"interval":"Monthly visual review; engine cold","action":"Check reservoir marks cold. Never remove a hot pressure cap. Low coolant or overheating needs diagnosis.","src":"manual","optional":"","pro":false},{"id":"car-coolant","kind":"car","system":"cooling","title":"Engine coolant replacement","days":0,"interval":"Manual time and mileage","action":"Use exact compatible coolant and service method; hybrid systems can have separate circuits.","src":"manual","optional":"","pro":true},{"id":"car-radiator","kind":"car","system":"cooling","title":"Radiator, hoses and fans","days":0,"interval":"Scheduled inspection or symptoms","action":"Externally check for damage when cold and off. Fans may start unexpectedly.","src":"manual","optional":"","pro":true},{"id":"car-transmission","kind":"car","system":"drivetrain","title":"Transmission fluid","days":0,"interval":"Transmission-specific schedule","action":"Confirm automatic, CVT, manual or hybrid type. Use only manufacturer specified fluid and procedure.","src":"manual","optional":"","pro":true},{"id":"car-axles","kind":"car","system":"drivetrain","title":"CV joints and axle boots","days":0,"interval":"Scheduled inspection","action":"Have boots and joints checked for damage, leakage or noise.","src":"manual","optional":"","pro":true},{"id":"car-awd","kind":"car","system":"drivetrain","title":"Transfer case / differential fluid","days":0,"interval":"AWD only; manual schedule","action":"Confirm drivetrain and fluid requirements; severe use can change interval.","src":"hyundai","optional":"AWD only","pro":true},{"id":"car-brakepads","kind":"car","system":"brakes","title":"Brake pads, discs and calipers","days":0,"interval":"Scheduled service / when symptoms appear","action":"Get condition measured. Grinding, pulling, soft pedal or braking warning needs prompt service.","src":"manual","optional":"","pro":true},{"id":"car-brakefluid","kind":"car","system":"brakes","title":"Brake fluid replacement","days":0,"interval":"Manufacturer interval","action":"Use specified fluid and qualified service. Braking system is safety critical.","src":"manual","optional":"","pro":true},{"id":"car-brakelines","kind":"car","system":"brakes","title":"Brake hoses, lines and parking brake","days":0,"interval":"Scheduled inspection","action":"Have checked for wear, leaks or corrosion. Loss of braking requires immediate attention.","src":"manual","optional":"","pro":true},{"id":"car-suspension","kind":"car","system":"wheels","title":"Suspension, bushings and shocks","days":0,"interval":"Scheduled inspection or symptoms","action":"Have technician inspect for looseness, wear and leaking shocks.","src":"manual","optional":"","pro":true},{"id":"car-steering","kind":"car","system":"wheels","title":"Steering rack and tie rods","days":0,"interval":"Scheduled inspection or symptoms","action":"Have technician check looseness, damaged boots or pulling.","src":"manual","optional":"","pro":true},{"id":"car-battery","kind":"car","system":"electricalcar","title":"12V battery condition","days":180,"interval":"Twice yearly and before winter","action":"Check case condition and get proper battery test; do not touch high-voltage wiring.","src":"winter","optional":"","pro":false},{"id":"car-charging","kind":"car","system":"electricalcar","title":"Charging and starter system","days":0,"interval":"When starting/charging symptoms occur","action":"Ask technician to test system rather than replace parts blindly.","src":"manual","optional":"","pro":true},{"id":"car-lights","kind":"car","system":"electricalcar","title":"Exterior lights and signals","days":30,"interval":"Monthly and before trips","action":"Check headlights, brake lights, turn signals and hazards while safely parked.","src":"winter","optional":"","pro":false},{"id":"car-wipers","kind":"car","system":"cabin","title":"Windshield wipers","days":90,"interval":"Quarterly review; replace when poor","action":"Check cracks and streaking; match exact wiper sizes.","src":"winter","optional":"","pro":false},{"id":"car-washer","kind":"car","system":"cabin","title":"Windshield washer fluid","days":30,"interval":"Monthly and before trips","action":"Use fluid suitable for expected temperature in identified washer reservoir.","src":"winter","optional":"","pro":false},{"id":"car-cabinfilter","kind":"car","system":"cabin","title":"Cabin air filter","days":0,"interval":"Manual schedule / airflow","action":"Locate compartment per manual; use correct filter and inspect when airflow decreases.","src":"manual","optional":"","pro":false},{"id":"car-ac","kind":"car","system":"cabin","title":"Air conditioning and defrost","days":180,"interval":"Seasonal performance check","action":"Check heating, cooling, and defogging. Refrigerant service requires qualified technician.","src":"manual","optional":"","pro":false},{"id":"car-seatbelt","kind":"car","system":"cabin","title":"Seat belts and restraint warnings","days":90,"interval":"Quarterly visual review","action":"Inspect buckling, retracting, and wear; warning lights and crash-damaged restraints need service.","src":"manual","optional":"","pro":false},{"id":"car-exhaust","kind":"car","system":"drivetrain","title":"Exhaust and heat shields","days":0,"interval":"Scheduled check or unusual noise/fumes","action":"Have leaks and mounting checked. Fumes entering cabin are hazardous; stop safely and seek service.","src":"manual","optional":"","pro":true},{"id":"car-recalls","kind":"car","system":"cabin","title":"Safety recalls","days":180,"interval":"Twice yearly","action":"Enter VIN privately on NHTSA/manufacturer lookup; follow any recall safety instructions.","src":"recall","optional":"","pro":false},{"id":"car-registration","kind":"car","system":"cabin","title":"Registration and insurance","days":0,"interval":"Actual renewal dates","action":"Set date based on your records; no assumed renewal.","src":"recall","optional":"","pro":false},{"id":"car-wash","kind":"car","system":"body","title":"Body and underside corrosion review","days":90,"interval":"Seasonal and after road salt","action":"Wash using approved methods. Look for chips and rust; avoid hot parts.","src":"winter","optional":"","pro":false},{"id":"car-seal","kind":"car","system":"body","title":"Door, trunk/hatch, sunroof seals","days":180,"interval":"Twice yearly or after water entry","action":"Check for leaks and tears; clean accessible areas per manual.","src":"manual","optional":"","pro":false},{"id":"car-kit","kind":"car","system":"cabin","title":"Roadside and emergency kit","days":180,"interval":"Seasonal and before trips","action":"Check flashlight, emergency supplies, charger and roadside-assistance details.","src":"winter","optional":"","pro":false},{"id":"car-hybrid","kind":"car","system":"drivetrain","title":"Hybrid battery / inverter coolant","days":0,"interval":"Hybrid or PHEV only; exact schedule","action":"High-voltage wiring and battery service must be performed by trained technician. Verify powertrain.","src":"hyundai","optional":"Hybrid/PHEV only","pro":true},{"id":"car-key","kind":"car","system":"electricalcar","title":"Key fob battery","days":365,"interval":"Yearly review or low-battery warning","action":"Use manual-specified battery and keep coin cells away from children.","src":"manual","optional":"","pro":false}];
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        }
 
-        body {
-            background-color: var(--bg-primary);
-            color: var(--text-main);
-            padding-bottom: 80px; /* Space for mobile nav */
-        }
+SOURCES.hhybrid=["2017 Accord Hybrid Maintenance Minder","https://owners.honda.com/utility/download?path=%2Fstatic%2Fpdfs%2F2017%2FAccord+Hybrid%2F2017_AccordHybrid_Maintenance_Minder_System.pdf"];
+SOURCES.hcoupe=["2017 Accord Coupe Maintenance Minder","https://owners.honda.com/utility/download?path=%2Fstatic%2Fpdfs%2F2017%2FAccord+Coupe%2F2017_Accord2D_Maintenance_MinderTM_System.pdf"];
 
-        /* Layout & Navigation */
-        header {
-            padding: 1.25rem 1rem;
-            border-bottom: 1px solid var(--border);
-            background: var(--bg-card);
-        }
-
-        h1 { font-size: 1.25rem; font-weight: 700; color: var(--accent-blue); }
-
-        nav {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            background: var(--bg-card);
-            border-top: 1px solid var(--border);
-            display: flex;
-            justify-content: space-around;
-            z-index: 100;
-        }
-
-        .nav-btn {
-            background: none;
-            border: none;
-            color: var(--text-muted);
-            padding: 0.75rem 0.5rem;
-            min-height: var(--touch-target);
-            flex: 1;
-            font-size: 0.8rem;
-            cursor: pointer;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .nav-btn.active {
-            color: var(--accent-blue);
-            font-weight: 600;
-        }
-
-        main {
-            padding: 1rem;
-            max-width: 800px;
-            margin: 0 auto;
-        }
-
-        /* Responsive Grid & Layout Containers */
-        .section-view { display: none; }
-        .section-view.active { display: block; }
-
-        .dashboard-grid {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 1.25rem;
-        }
-
-        @media (min-width: 768px) {
-            .dashboard-grid {
-                grid-template-columns: 1fr 1fr;
-            }
-            nav {
-                position: static;
-                border-top: none;
-                justify-content: flex-start;
-                gap: 1rem;
-                padding: 0 1rem;
-            }
-            .nav-btn { flex: initial; font-size: 0.9rem; }
-            body { padding-bottom: 0; }
-        }
-
-        /* UI Cards & Lists */
-        .card {
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 1rem;
-            margin-bottom: 1rem;
-        }
-
-        .card-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 0.75rem;
-        }
-
-        .status-badge {
-            font-size: 0.75rem;
-            padding: 0.25rem 0.5rem;
-            border-radius: 6px;
-            text-transform: uppercase;
-            font-weight: bold;
-        }
-        .status-now { background: rgba(251, 191, 36, 0.2); color: var(--accent-warn); }
-        .status-soon { background: rgba(56, 189, 248, 0.2); color: var(--accent-blue); }
-
-        .item-row {
-            display: flex;
-            align-items: flex-start;
-            gap: 0.75rem;
-            padding: 0.75rem 0;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .item-row:last-child { border-bottom: none; }
-
-        input[type="checkbox"] {
-            width: 20px;
-            height: 20px;
-            margin-top: 2px;
-            accent-color: var(--accent-green);
-        }
-
-        .item-details { flex: 1; }
-        .item-title { font-size: 1rem; font-weight: 600; margin-bottom: 0.25rem; }
-        .item-meta { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.5rem; }
-        
-        .action-links {
-            display: flex;
-            gap: 0.75rem;
-            font-size: 0.8rem;
-        }
-
-        .action-links a {
-            color: var(--accent-blue);
-            text-decoration: none;
-        }
-
-        /* Forms & Inputs */
-        .form-group {
-            margin-bottom: 1rem;
-        }
-
-        label {
-            display: block;
-            font-size: 0.85rem;
-            color: var(--text-muted);
-            margin-bottom: 0.4rem;
-        }
-
-        input[type="text"], input[type="date"], input[type="number"], textarea, select {
-            width: 100%;
-            padding: 0.75rem;
-            background: var(--bg-primary);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            color: var(--text-main);
-            font-size: 1rem;
-        }
-
-        button.btn-primary {
-            width: 100%;
-            min-height: var(--touch-target);
-            background: var(--accent-blue);
-            color: #000;
-            font-weight: 600;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-        }
-
-        /* Scratchpad */
-        textarea.scratchpad-input {
-            width: 100%;
-            height: 200px;
-            resize: vertical;
-            line-height: 1.5;
-        }
-    </style>
-</head>
-<body>
-
-    <header>
-        <h1>Property Maintenance Hub</h1>
-    </header>
-
-    <nav>
-        <button class="nav-btn active" onclick="switchTab('dashboard')">Dashboard</button>
-        <button class="nav-btn" onclick="switchTab('home')">Home</button>
-        <button class="nav-btn" onclick="switchTab('car1')">Car 1</button>
-        <button class="nav-btn" onclick="switchTab('car2')">Car 2</button>
-        <button class="nav-btn" onclick="switchTab('scratchpad')">Scratchpad</button>
-    </nav>
-
-    <main>
-        <section id="view-dashboard" class="section-view active">
-            <div class="dashboard-grid">
-                <div class="card">
-                    <div class="card-header">
-                        <h2>Do Now</h2>
-                        <span class="status-badge status-now">Immediate</span>
-                    </div>
-                    <div id="container-do-now">
-                        </div>
-                </div>
-
-                <div class="card">
-                    <div class="card-header">
-                        <h2>Do Soon</h2>
-                        <span class="status-badge status-soon">Next 14 Days</span>
-                    </div>
-                    <div id="container-do-soon">
-                        </div>
-                </div>
-            </div>
-        </section>
-
-        <section id="view-category" class="section-view">
-            <h2 id="category-title" style="margin-bottom: 1rem;">Category Maintenance</h2>
-            
-            <div class="card" style="border-left: 4px solid var(--accent-blue);">
-                <h3>Maintenance Audit</h3>
-                <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0.5rem 0;">Common service checks:</p>
-                <div id="questionnaire-box">
-                    </div>
-            </div>
-
-            <div class="card">
-                <h3>Add Maintenance Item</h3>
-                <form id="add-item-form" style="margin-top: 1rem;" onsubmit="handleAddItem(event)">
-                    <div class="form-group">
-                        <label>Item Name / Task</label>
-                        <input type="text" id="input-title" required placeholder="e.g., Change HVAC Air Filter">
-                    </div>
-                    <div class="form-group">
-                        <label>Due Date</label>
-                        <input type="date" id="input-due-date" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Recurrence Interval (Days)</label>
-                        <input type="number" id="input-recurrence" placeholder="e.g., 90">
-                    </div>
-                    <div class="form-group">
-                        <label>Replacement Part Link (URL)</label>
-                        <input type="text" id="input-part-link" placeholder="https://...">
-                    </div>
-                    <div class="form-group">
-                        <label>Video Guide Link (URL)</label>
-                        <input type="text" id="input-video-link" placeholder="https://youtube.com/...">
-                    </div>
-                    <button type="submit" class="btn-primary">Save Maintenance Item</button>
-                </form>
-            </div>
-
-            <div class="card">
-                <h3>Scheduled Tasks</h3>
-                <div id="category-item-list" style="margin-top: 1rem;"></div>
-            </div>
-        </section>
-
-        <section id="view-scratchpad" class="section-view">
-            <div class="card">
-                <h2>Scratchpad</h2>
-                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">Persistent free-form notes, specs, or quick measurements.</p>
-                <textarea id="scratchpad-area" class="scratchpad-input" placeholder="Type notes here..."></textarea>
-                <button class="btn-primary" style="margin-top: 1rem;" onclick="saveScratchpad()">Save Scratchpad</button>
-            </div>
-        </section>
-    </main>
-
-    <script>
-        // Initialize Supabase Client
-        const SUPABASE_URL = 'YOUR_SUPABASE_URL';
-        const SUPABASE_KEY = 'YOUR_SUPABASE_ANON_KEY';
-        const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-        let activeCategory = 'home';
-
-        const categoryAudits = {
-            'home': [
-                "When was the last time you replaced the HVAC air filters?",
-                "Have you inspected your smoke detector batteries this year?",
-                "When was the water heater flushed last?"
-            ],
-            'car_1': [
-                "When was your last oil & filter change (miles/months)?",
-                "Have you checked your tire tread depth and pressure?",
-                "When were the cabin and engine air filters last replaced?"
-            ],
-            'car_2': [
-                "When was your last brake pad inspection?",
-                "When were the windshield wiper blades last changed?",
-                "Is the battery older than 3 years?"
-            ]
-        };
-
-        // Tab Switching Logic
-        function switchTab(tab) {
-            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
-            document.querySelectorAll('.section-view').forEach(view => view.classList.remove('active'));
-
-            if (tab === 'dashboard') {
-                document.getElementById('view-dashboard').classList.add('active');
-                loadDashboardData();
-            } else if (tab === 'scratchpad') {
-                document.getElementById('view-scratchpad').classList.add('active');
-                loadScratchpad();
-            } else {
-                activeCategory = tab === 'home' ? 'home' : tab === 'car1' ? 'car_1' : 'car_2';
-                document.getElementById('view-category').classList.add('active');
-                document.getElementById('category-title').innerText = tab.toUpperCase() + ' Maintenance';
-                renderQuestionnaire(activeCategory);
-                loadCategoryData(activeCategory);
-            }
-            event.target.classList.add('active');
-        }
-
-        // Render Dynamic Audit Questions
-        function renderQuestionnaire(cat) {
-            const container = document.getElementById('questionnaire-box');
-            container.innerHTML = categoryAudits[cat].map(q => `<p style="font-size: 0.9rem; margin-bottom: 0.4rem;">• ${q}</p>`).join('');
-        }
-
-        // Fetch & Display Dashboard Summary Data
-        async function loadDashboardData() {
-            const today = new Date().toISOString().split('T')[0];
-            const fourteenDaysLater = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
-
-            const { data: doNow } = await supabase.from('maintenance_items')
-                .select('*').eq('is_completed', false).lte('due_date', today);
-
-            const { data: doSoon } = await supabase.from('maintenance_items')
-                .select('*').eq('is_completed', false).gt('due_date', today).lte('due_date', fourteenDaysLater);
-
-            renderItemList('container-do-now', doNow || []);
-            renderItemList('container-do-soon', doSoon || []);
-        }
-
-        // Fetch & Display Category Data
-        async function loadCategoryData(cat) {
-            const { data } = await supabase.from('maintenance_items')
-                .select('*').eq('category', cat).order('due_date', { ascending: true });
-            renderItemList('category-item-list', data || []);
-        }
-
-        // Render Item HTML Helper
-        function renderItemList(targetId, items) {
-            const container = document.getElementById(targetId);
-            if (items.length === 0) {
-                container.innerHTML = '<p style="color: var(--text-muted); font-size:0.85rem;">No tasks found.</p>';
-                return;
-            }
-            container.innerHTML = items.map(item => `
-                <div class="item-row">
-                    <input type="checkbox" ${item.is_completed ? 'checked' : ''} onchange="toggleComplete('${item.id}', this.checked, ${item.recurrence_days}, '${item.due_date}')">
-                    <div class="item-details">
-                        <div class="item-title">${item.title}</div>
-                        <div class="item-meta">Due: ${item.due_date} ${item.recurrence_days ? `(Every ${item.recurrence_days}d)` : ''}</div>
-                        <div class="action-links">
-                            ${item.replacement_link ? `<a href="${item.replacement_link}" target="_blank">Order Part</a>` : ''}
-                            ${item.tutorial_video_link ? `<a href="${item.tutorial_video_link}" target="_blank">Watch Guide</a>` : ''}
-                        </div>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        // Add Item Handler
-        async function handleAddItem(e) {
-            e.preventDefault();
-            const newItem = {
-                title: document.getElementById('input-title').value,
-                due_date: document.getElementById('input-due-date').value,
-                recurrence_days: parseInt(document.getElementById('input-recurrence').value) || null,
-                replacement_link: document.getElementById('input-part-link').value || null,
-                tutorial_video_link: document.getElementById('input-video-link').value || null,
-                category: activeCategory
-            };
-
-            await supabase.from('maintenance_items').insert([newItem]);
-            document.getElementById('add-item-form').reset();
-            loadCategoryData(activeCategory);
-        }
-
-        // Task Completion & Auto-Rescheduling Handler
-        async function toggleComplete(id, completed, recurrenceDays, currentDueDate) {
-            if (completed && recurrenceDays) {
-                // Calculate next due date automatically
-                const nextDate = new Date();
-                nextDate.setDate(nextDate.getDate() + recurrenceDays);
-                const nextDueDateStr = nextDate.toISOString().split('T')[0];
-
-                await supabase.from('maintenance_items').update({
-                    last_serviced: new Date().toISOString().split('T')[0],
-                    due_date: nextDueDateStr,
-                    is_completed: false
-                }).eq('id', id);
-            } else {
-                await supabase.from('maintenance_items').update({ is_completed: completed }).eq('id', id);
-            }
-            
-            // Refresh layout
-            const currentTab = document.querySelector('.section-view.active').id;
-            if(currentTab === 'view-dashboard') loadDashboardData();
-            else loadCategoryData(activeCategory);
-        }
-
-        // Scratchpad Actions
-        async function loadScratchpad() {
-            const { data } = await supabase.from('scratchpad').select('content').limit(1).single();
-            if (data) document.getElementById('scratchpad-area').value = data.content;
-        }
-
-        async function saveScratchpad() {
-            const content = document.getElementById('scratchpad-area').value;
-            const { data } = await supabase.from('scratchpad').select('id').limit(1);
-            
-            if (data && data.length > 0) {
-                await supabase.from('scratchpad').update({ content, updated_at: new Date() }).eq('id', data[0].id);
-            } else {
-                await supabase.from('scratchpad').insert([{ content }]);
-            }
-            alert('Scratchpad saved.');
-        }
-    </script>
-</body>
-</html>
+SOURCES.tucsonGas=["2023 Tucson 2.5L gasoline owner’s manual, chapter 9 (manufacturer manual, mirrored)","https://www.carmanualsonline.info/hyundai-tucson-2023-owners-manual/56"];
+SOURCES.tucsonSevere=["2023 Tucson gasoline owner’s manual, severe-use table (manufacturer manual, mirrored)","https://device.report/m/817bca0b6de541ec4f81c90a425178a363127799e1264af14754f62404bd2253"];
+</script><script>// Original schematic meshes, not a scan of a particular home or OEM vehicle.
+const SYSTEMS={hvac:'Heating & cooling',safety:'Safety & alarms',electrical:'Electrical',plumbing:'Plumbing',waterheater:'Water equipment',laundry:'Laundry',kitchen:'Kitchen appliances',roof:'Roof & gutters',exterior:'Exterior & structure',yard:'Yard & drainage',garage:'Garage door',engine:'Engine',cooling:'Cooling',drivetrain:'Transmission & driveline',wheels:'Tires, steering & suspension',brakes:'Brakes',electricalcar:'12V & lights',cabin:'Cabin & visibility',body:'Body & trim'};
+const COLORS={hvac:'#3eb5df',safety:'#ff8c69',electrical:'#fbbf24',plumbing:'#4daaf7',waterheater:'#50c8d1',laundry:'#a9bbd5',kitchen:'#c2cfdc',roof:'#aa795c',exterior:'#c3af8d',yard:'#79bd75',garage:'#879db2',engine:'#617f94',cooling:'#59bfda',drivetrain:'#9b96b7',wheels:'#384553',brakes:'#f29172',electricalcar:'#f5be53',cabin:'#bda58d',body:'#537790'};
+function meshScene(asset,cut,part=''){
+ const house=asset==='home',m=[];
+ const box=(group,x,y,z,w,h,d,color)=>{let v=[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]].map(a=>[x+a[0]*w/2,y+a[1]*h/2,z+a[2]*d/2]);m.push({group,color:color||COLORS[group]||'#64748b',v,faces:[[0,3,2,1],[4,5,6,7],[0,4,7,3],[1,2,6,5],[3,7,6,2],[0,1,5,4]]})};
+ const cylinder=(g,x,y,z,r,length,axis='y',color='#667788',n=20)=>{let v=[];for(let sign of [-1,1])for(let i=0;i<n;i++){const a=2*Math.PI*i/n,u=r*Math.cos(a),w=r*Math.sin(a),t=sign*length/2;v.push(axis==='x'?[x+t,y+u,z+w]:axis==='z'?[x+u,y+w,z+t]:[x+u,y+t,z+w])}let fs=[];for(let i=0;i<n;i++)fs.push([i,(i+1)%n,(i+1)%n+n,i+n]);fs.push(Array.from({length:n},(_,i)=>n-1-i),Array.from({length:n},(_,i)=>i+n));m.push({group:g,color,v,faces:fs})};
+ const ring=(g,x,y,z,r,t,axis,color)=>cylinder(g,x,y,z,r,t,axis,color,24);
+ // Close-up examples use recognizable shapes and expose the actual component rather than the whole system.
+ if(part){
+  const k=part.replace(/^(home|car)-/,'');
+  if(k==='filter'||k==='enginefilter'||k==='cabinfilter'||k==='waterfilter'||k==='fridgefilter'||k==='hood'){
+   const g=k==='filter'?'hvac':k==='enginefilter'?'engine':k==='cabinfilter'?'cabin':k==='waterfilter'?'waterheater':'kitchen';
+   if(k==='waterfilter'||k==='fridgefilter'){cylinder(g,0,0,0,.7,3.6,'y','#d9e1e5');cylinder(g,0,1.7,0,.78,.25,'y','#7294a5');cylinder(g,0,2.03,0,.25,.5,'y','#77c6ec');}
+   else{box(g,0,0,0,4,.25,3,'#d1b893');box(g,0,.16,0,3.65,.21,2.65,'#b8d0d6');for(let i=0;i<15;i++)box(g,-1.65+i*.23,.29,0,.095,.15,2.55,'#e8f0ea');box(g,0,.3,-1.43,4,.22,.14,'#7fa0ad');box(g,0,.3,1.43,4,.22,.14,'#7fa0ad')}
+   return m;
+  }
+  if(['smoke-test','smoke-batt','smoke-age','co-test','co-age'].includes(k)){const co=k.startsWith('co');if(co){box('safety',0,0,0,3.0,.68,3.1,'#f0f2ec');box('safety',0,.38,-.65,1.5,.08,.75,'#3b5261');}else{cylinder('safety',0,0,0,1.6,.65,'y','#ebf0ee');cylinder('safety',0,.34,0,1.4,.13,'y','#d1dbde');}for(let i=0;i<5;i++)box('safety',-.65+i*.32,.43,1.04,.08,.045,.48,'#7f929c');cylinder('safety',0,.45,0,.38,.14,'y','#56d6a2');return m}
+  if(k==='tank'||k==='anode'||k==='tankless'){if(k==='tankless'){box('waterheater',0,0,0,2.4,3.2,.7,'#d4dee3');box('waterheater',0,-.7,.39,1.0,.5,.06,'#42596d');}else{cylinder('waterheater',0,0,0,1.15,3.6,'y','#afc3ce');cylinder('waterheater',0,1.84,0,1,.18,'y','#d9e2e4');box('waterheater',0,-.3,1.14,.95,1.0,.12,'#52687e');box('waterheater',0,-1.48,1.2,.18,.18,.48,'#c99d62');}box('plumbing',-.65,2.15,0,.23,.7,.23,'#dc806c');box('plumbing',.65,2.15,0,.23,.7,.23,'#55acd9');return m}
+  if(k==='lint'||k==='dryervent'){box('laundry',0,0,0,2.3,2.6,1.88,'#d2dce2');cylinder('laundry',0,-.15,1.01,.83,.16,'z','#456379');cylinder('laundry',0,-.15,1.11,.65,.09,'z','#7d9daf');box('laundry',0,1.11,.99,2.12,.23,.09,'#5c7389');if(k==='lint'){box('laundry',.4,1.43,.65,.92,.08,1.22,'#d8c3a0');for(let i=0;i<7;i++)box('laundry',.04+i*.12,1.5,.65,.05,.045,1.1,'#8a9caa');}else{cylinder('laundry',0,.5,-1.35,.39,.9,'z','#a5bac6');for(let i=0;i<5;i++)cylinder('laundry',0,.5,-1.05-i*.17,.43,.035,'z','#7c98a9');}return m}
+  if(['tirepressure','tiretread','tirerotate','spare','alignment','brakepads','brakelines','brakefluid'].includes(k)){const brake=k.startsWith('brake');if(!brake){cylinder('wheels',0,0,0,1.45,.72,'x','#333e46');cylinder('wheels',.43,0,0,.9,.16,'x','#c1cdd7');cylinder('wheels',.54,0,0,.34,.1,'x','#829aa9');for(let i=0;i<12;i++){const a=i*Math.PI/6;box('wheels',0,1.37*Math.cos(a),1.37*Math.sin(a),.76,.15,.15,'#54616a')}for(let i=0;i<5;i++){const a=i*2*Math.PI/5;cylinder('wheels',.64,.42*Math.cos(a),.42*Math.sin(a),.085,.13,'x','#3e586a');}box('wheels',.62,-.65,.59,.16,.22,.16,'#6da1bb');}else{cylinder('brakes',0,0,0,1.35,.18,'x','#a7b6bf');cylinder('brakes',.28,0,0,.5,.46,'x','#7c8e9b');for(let i=0;i<5;i++){const a=i*2*Math.PI/5;cylinder('brakes',.57,.34*Math.cos(a),.34*Math.sin(a),.085,.25,'x','#d7dfe4')}box('brakes',.0,.9,.72,.71,.9,.64,'#db6b58');box('brakes',.43,.9,.72,.13,.72,.46,'#353d48');box('brakes',-.43,.9,.72,.13,.72,.46,'#353d48');}return m}
+  if(k==='engineoil'||k==='oillevel'){cylinder('engine',0,0,0,.94,2.43,'y','#426b83');cylinder('engine',0,1.23,0,.94,.2,'y','#98adba');cylinder('engine',0,1.39,0,.44,.12,'y','#46525b');cylinder('engine',0,-1.24,0,.89,.14,'y','#314c5c');for(let i=0;i<6;i++){const a=i*Math.PI/3;cylinder('engine',.61*Math.cos(a),1.4,.61*Math.sin(a),.095,.07,'y','#293f4c')}return m}
+  if(k==='battery'){box('electricalcar',0,0,0,3.2,1.75,2.1,'#374b59');box('electricalcar',0,.92,0,3.28,.13,2.15,'#849bac');cylinder('electricalcar',-1.05,1.1,-.65,.24,.34,'y','#f17e62');cylinder('electricalcar',1.05,1.1,-.65,.24,.34,'y','#b4c4ce');box('electricalcar',0,.15,1.09,2.05,.62,.06,'#d6dfe4');return m}
+  if(k==='coolantlevel'||k==='coolant'||k==='radiator'){box('cooling',0,0,0,3.8,2.4,.42,'#789dad');for(let i=0;i<15;i++)box('cooling',-1.7+i*.24,0,.25,.08,2.1,.09,'#354b5d');box('cooling',0,1.3,0,3.95,.26,.49,'#42586c');box('cooling',0,-1.3,0,3.95,.26,.49,'#42586c');cylinder('cooling',1.48,1.55,0,.31,.22,'y','#b3c9d2');box('cooling',2.42,.7,0,.62,1.4,.9,'#9fd7ec');box('cooling',2.42,1.46,0,.54,.12,.75,'#51788b');return m}
+ }
+ if(house){
+  box('yard',0,-.29,0,17,.45,13,'#344f42');box('exterior',0,0,0,12,.42,9,'#8d9295');
+  // Low cutaway walls leave the room equipment visible.
+  const h=cut?.38:3.5;box('exterior',0,h/2+.21,-4.45,12,h,.18);box('exterior',-5.95,h/2+.21,0,.18,h,9);box('exterior',5.95,h/2+.21,0,.18,h,9);box('exterior',0,.4,4.45,12,.38,.18);
+  box('exterior',-1.2,.58,0,.12,.74,8.7,'#bdc5c8');box('exterior',2.65,.58,0,.12,.74,8.7,'#bdc5c8');box('exterior',0,.58,-.3,12,.74,.12,'#bdc5c8');
+  // HVAC and filter, ducts, outside condenser.
+  box('hvac',-4.5,1.2,-3,1.25,2.0,1.2,'#667e93');box('hvac',-4.5,2.32,-3,1.3,.18,1.2,'#40c9ef');
+  box('hvac',-4.45,2.5,-1.8,.5,.45,2.6,'#94a3b8');box('hvac',-2.3,2.5,-.8,4.8,.42,.48,'#94a3b8');
+  box('hvac',-7.2,.75,-2.8,1.45,1.35,1.45,'#65798b');cylinder('hvac',-7.2,1.45,-2.8,.54,.08,'y','#263e4d');for(let i=-2;i<=2;i++)box('hvac',-7.2+i*.2,1.51,-2.8,.06,.03,.96,'#91c2d4');
+  // Tank water heater, valves & pipes.
+  cylinder('waterheater',-2.15,1.25,-3.4,.65,2.05,'y','#b5bec9');cylinder('waterheater',-2.15,2.32,-3.4,.55,.14,'y','#708796');box('waterheater',-2.4,2.65,-3.4,.13,.7,.13,'#cf8060');box('plumbing',-1.88,2.65,-3.4,.13,.7,.13,'#3e95dd');box('plumbing',.4,.32,-3.4,4.5,.13,.13,'#3e95dd');
+  // Laundry front-loading units with doors, vent.
+  for(const [i,x] of [-3.8,-2.1].entries()){box('laundry',x,.88,2.2,1.51,1.38,1.4,'#c5d1da');cylinder('laundry',x,.88,2.94,.49,.12,'z','#40596a');cylinder('laundry',x,.88,3.02,.34,.06,'z','#839db2');box('laundry',x,1.48,2.95,1.34,.17,.08,'#657a8d');}
+  box('laundry',-2.15,1.28,1.28,.28,.28,.65,'#a8aeb7');box('laundry',-2.15,1.3,.65,.27,.27,1.0,'#a8aeb7');
+  // Kitchen, faucet, sink, stove and refrigerator.
+  box('kitchen',.15,1.45,-3.45,1.15,2.5,1.3,'#d8e0e8');box('kitchen',.15,1.85,-2.77,1.12,.05,.06,'#40596a');box('kitchen',.65,1.52,-2.76,.07,.37,.12,'#5c7286');
+  box('kitchen',1.4,.78,2.6,1.8,1.13,1.18,'#a08a70');box('kitchen',1.4,1.38,2.6,1.9,.14,1.28,'#d4bb9c');box('plumbing',1.4,1.5,2.58,.9,.14,.68,'#758c9b');box('plumbing',1.4,1.78,2.15,.1,.55,.1,'#b2cad4');box('plumbing',1.4,2.02,2.34,.1,.1,.48,'#b2cad4');
+  box('kitchen',1.5,.75,-2.9,1.2,1.1,1.15,'#a8b8c2');box('kitchen',1.5,1.34,-2.9,1.2,.09,1.2,'#243949');for(const x of [1.19,1.8])for(const z of [-3.18,-2.64])cylinder('kitchen',x,1.43,z,.18,.07,'y','#4e687a');
+  // Electrical panel, outlet, alarm pucks and extinguisher.
+  box('electrical',-5.55,1.45,1.05,.24,1.35,1.1,'#748a9c');for(let i=0;i<5;i++)box('electrical',-5.37,1.85-i*.19,1.02,.12,.1,.7,'#334155');
+  box('electrical',2.54,1.05,2.25,.1,.28,.24,'#f2e6cf');for(let i=0;i<2;i++)box('electrical',2.47,.98+i*.15,2.25,.04,.035,.15,'#3a4959');
+  cylinder('safety',0,2.92,.1,.27,.15,'y','#f0f3f6');cylinder('safety',-1.3,2.92,-1.7,.26,.15,'y','#f0f3f6');cylinder('safety',3.25,.87,-.03,.22,1.14,'y','#e45749');box('safety',3.25,1.5,-.03,.4,.14,.18,'#343b43');
+  // Garage and yard.
+  box('garage',4.25,1.4,4.35,3.15,2.35,.14,'#8ca4b6');for(let i=0;i<4;i++)box('garage',4.25,.48+i*.54,4.45,3.13,.055,.05,'#445f76');box('garage',4.25,2.85,2.6,.32,.28,2.9,'#94a3b8');box('yard',4.3,.03,5.55,3.7,.12,2.0,'#8c9199');box('yard',-7.1,.15,2.6,1.3,.13,2.6,'#9c845b');cylinder('yard',7.15,.8,-3.5,.25,1.5,'y','#78533b');cylinder('yard',7.15,2.1,-3.5,1.05,1.55,'y','#5d9c6c');
+  box('plumbing',-6.1,.8,2.9,.33,.12,.16,'#b6cad5');box('yard',-6.95,.12,3.7,.9,.1,.6,'#416f61');
+  // gutters always visible; roof planes lifted/toggled to reveal interior.
+  box('roof',0,cut?3.42:3.9,-4.65,12.4,.17,.25,'#6695a6');box('roof',0,cut?3.42:3.9,4.65,12.4,.17,.25,'#6695a6');box('roof',5.96,1.95,-4.62,.15,3.15,.17,'#6695a6');
+  if(!cut){const v=[[-6.3,3.8,-4.8],[6.3,3.8,-4.8],[6.3,3.8,4.8],[-6.3,3.8,4.8],[-6.3,5.65,0],[6.3,5.65,0]];m.push({group:'roof',color:'#8c6658',v,faces:[[0,1,5,4],[3,4,5,2],[0,4,3],[1,2,5]]})}
+ }else{
+  const suv=asset==='car_2',w=suv?4.0:3.7,len=suv?8.7:9.15,front=2.8,rear=-2.9;
+  box('body',0,.91,0,w,.45,len,'#5b7d9a');
+  box('body',0,.53,0,2.45,.22,7.7,'#405468');
+  for(const x of [-w/2,w/2])for(const z of [front,rear]){ring('wheels',x,.83,z,.82,.52,'x','#26333f');ring('wheels',x+Math.sign(x)*.28,.83,z,.5,.12,'x','#aebdca');ring('brakes',x-Math.sign(x)*.34,.83,z,.48,.09,'x','#b3bfc9');box('brakes',x-Math.sign(x)*.36,1.09,z+.22,.19,.46,.35,'#ef775b');}
+  for(const z of [front,rear])box('wheels',0,.73,z,w-.45,.19,.22,'#849bae');
+  box('drivetrain',0,.71,0,.31,.24,5.5,'#9baabb');box('drivetrain',.4,1.32,2.15,.9,.64,1.0,'#668296');box('engine',-.33,1.64,2.64,1.62,.86,1.52,'#778b9c');
+  for(let i=0;i<4;i++){box('engine',-.88+i*.36,2.12,2.64,.22,.12,1.22,'#3d5265');}
+  cylinder('engine',-.68,1.1,3.12,.22,.48,'y','#e8a44c');box('engine',-.32,1.19,2.65,1.44,.25,1.08,'#475a69');
+  box('cooling',0,1.58,3.95,2.8,.91,.25,'#88a9ba');for(let i=-5;i<=5;i++)box('cooling',i*.22,1.57,4.09,.08,.82,.06,'#344b5c');cylinder('cooling',1.2,1.86,3.03,.25,.55,'y','#81d5f5');
+  box('electricalcar',-1.35,1.65,1.85,.77,.56,.84,'#39444e');box('electricalcar',-1.55,1.99,1.85,.16,.12,.16,'#ed6e5c');box('electricalcar',-1.1,1.99,1.85,.16,.12,.16,'#aab7b9');
+  box('cabin',0,1.87,1.45,2.85,.58,.53,'#677c8d');cylinder('cabin',-.95,2.15,1.23,.37,.11,'z','#382e2d');box('cabin',1.03,1.59,1.2,.68,.38,.44,'#c7b88a');box('cabin',1.03,1.8,1.24,.68,.085,.34,'#8be0ad');
+  for(const x of [-.85,.85]){box('cabin',x,1.43,.12,1.25,.35,1.13,'#9c8c7c');box('cabin',x,1.99,-.34,1.23,1.0,.29,'#827266');box('cabin',x,2.62,-.34,.48,.3,.22,'#9c8c7c');}
+  box('cabin',0,1.48,-1.76,2.85,.4,1.0,'#9c8c7c');box('cabin',0,1.97,-2.15,2.82,.93,.25,'#827266');
+  box('drivetrain',0,.35,-2.7,.48,.22,1.5,'#aba9b1');box('drivetrain',.4,.38,-3.98,1.1,.28,.7,'#6c7980');
+  for(const x of [-1.25,1.25]){box('electricalcar',x,1.42,4.38,.77,.3,.18,'#ebf2d5');box('electricalcar',x,1.45,-4.32,.77,.29,.18,'#ed6961');}
+  const cabinH=suv?3.45:3.02;const side=[[-w/2,1.09,-4.3],[w/2,1.09,-4.3],[w/2,1.09,4.3],[-w/2,1.09,4.3]];
+  if(!cut){box('body',0,1.62,3.06,w-.12,.5,2.7,'#638ca9');box('body',0,1.68,-3.37,w-.12,.63,2.0,'#638ca9');
+   let v=[[-w*.45,1.65,-2.5],[w*.45,1.65,-2.5],[w*.45,1.65,1.8],[-w*.45,1.65,1.8],[-w*.36,cabinH,suv?-2.2:-1.62],[w*.36,cabinH,suv?-2.2:-1.62],[w*.36,cabinH,.8],[-w*.36,cabinH,.8]];m.push({group:'body',color:'#425f76',v,faces:[[0,1,5,4],[3,7,6,2],[0,4,7,3],[1,2,6,5],[4,5,6,7]]});
+  }else{box('body',-w/2+.14,1.15,0,.2,.4,8.3,'#638ca9');box('body',w/2-.14,1.15,0,.2,.4,8.3,'#638ca9');}
+ }
+ return m;
+}
+let model={asset:'home',cut:true,focus:'',part:'',isolated:false,yaw:.68,pitch:.62,zoom:1,pan:[0,0]},hitPolys=[],frame=0,drag=null,pointers=new Map();
+const canvas=document.getElementById('scene'),ctx=canvas.getContext('2d');
+function shade(hex,k){let v=parseInt(hex.slice(1),16);return 'rgb('+[v>>16&255,v>>8&255,v&255].map(x=>Math.round(x*k)).join(',')+')'}
+// A real depth-buffer renderer prevents foreground floor panels from covering objects behind them.
+let glCanvas=document.createElement('canvas'),gl=null,glProgram,glBuffer;
+try{gl=glCanvas.getContext('webgl',{antialias:true,preserveDrawingBuffer:true,alpha:false});if(gl){const shader=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s};glProgram=gl.createProgram();gl.attachShader(glProgram,shader(gl.VERTEX_SHADER,'attribute vec3 pos;attribute vec3 color;varying vec3 rgb;void main(){gl_Position=vec4(pos,1.);rgb=color;}'));gl.attachShader(glProgram,shader(gl.FRAGMENT_SHADER,'precision mediump float;varying vec3 rgb;void main(){gl_FragColor=vec4(rgb,1.);}'));gl.linkProgram(glProgram);if(!gl.getProgramParameter(glProgram,gl.LINK_STATUS))throw Error('shader link');glBuffer=gl.createBuffer();}}catch{gl=null}
+function rasterDepth(faces,W,H,dpr,extent){
+ if(!gl)return false;try{
+  const w=Math.round(W*dpr),h=Math.round(H*dpr);if(glCanvas.width!==w||glCanvas.height!==h){glCanvas.width=w;glCanvas.height=h;}
+  gl.viewport(0,0,w,h);gl.clearColor(16/255,28/255,44/255,1);gl.clearDepth(1);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(glProgram);
+  const a=[];for(const f of faces){const rgb=f.highlight&&!model.part?[73,218,247]:f.color.match(/\d+/g).map(Number);const p=f.pts;for(let j=1;j<p.length-1;j++)for(const q of [p[0],p[j],p[j+1]])a.push(2*q[0]/W-1,1-2*q[1]/H,-q[2]/Math.max(1,extent*2),...rgb.map(v=>v/255));}
+  gl.bindBuffer(gl.ARRAY_BUFFER,glBuffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(a),gl.STREAM_DRAW);const pos=gl.getAttribLocation(glProgram,'pos'),col=gl.getAttribLocation(glProgram,'color');gl.enableVertexAttribArray(pos);gl.enableVertexAttribArray(col);gl.vertexAttribPointer(pos,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(col,3,gl.FLOAT,false,24,12);gl.drawArrays(gl.TRIANGLES,0,a.length/6);ctx.drawImage(glCanvas,0,0,W,H);return true;
+ }catch{gl=null;return false}
+}
+function drawScene(){
+ frame=0;if(!canvas.clientWidth||!canvas.clientHeight)return;const W=canvas.clientWidth,H=canvas.clientHeight,dpr=Math.min(2,devicePixelRatio||1);canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+ ctx.fillStyle='#101c2c';ctx.fillRect(0,0,W,H);let mesh=meshScene(model.asset,model.cut,model.part),selected=mesh.filter(a=>a.group===model.focus);if(model.isolated&&selected.length)mesh=selected;
+ const all=mesh.flatMap(o=>o.v), lo=[0,1,2].map(i=>Math.min(...all.map(q=>q[i]))),hi=[0,1,2].map(i=>Math.max(...all.map(q=>q[i]))),center=lo.map((v,i)=>(v+hi[i])/2),extent=Math.max(...hi.map((v,i)=>v-lo[i])),scale=Math.min(W,H)*.91/extent*model.zoom;
+ const co=Math.cos(model.yaw),si=Math.sin(model.yaw),cp=Math.cos(model.pitch),sp=Math.sin(model.pitch);
+ const proj=p=>{const [x,y,z]=p.map((v,i)=>v-center[i]),a=x*co-z*si,b=x*si+z*co;return [W/2+model.pan[0]+a*scale,H/2+model.pan[1]-(y*cp-b*sp)*scale,b*cp+y*sp]};
+ let faces=[];for(const obj of mesh)for(const [i,face] of obj.faces.entries()){
+  const pts=face.map(j=>proj(obj.v[j]));const depth=pts.reduce((a,p)=>a+p[2],0)/pts.length;const lit=[.79,.95,.69,.82,1,.58][i%6];faces.push({pts,depth,g:obj.group,color:shade(obj.color,lit),highlight:obj.group===model.focus});
+ }
+ faces.sort((a,b)=>a.depth-b.depth);hitPolys=faces;const usedDepth=rasterDepth(faces,W,H,dpr,extent);canvas.dataset.renderer=usedDepth?'depth WebGL':'canvas';
+ if(!usedDepth)for(const f of faces){ctx.beginPath();f.pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle=f.highlight&&!model.part?'rgba(73,218,247,.92)':f.color;ctx.fill();ctx.strokeStyle=f.highlight&&!model.part?'#b6f5ff':'#17263666';ctx.lineWidth=f.highlight?1.1:.65;ctx.stroke();}
+ if(model.focus&&selected.length&&!model.part){const obj=selected.reduce((a,b)=>a.v.length>=b.v.length?a:b),p=proj(obj.v[0]),label=SYSTEMS[model.focus]||'';ctx.font='600 13px system-ui';const tw=ctx.measureText(label).width;const x=Math.max(8,Math.min(W-tw-20,p[0]+14)),y=Math.max(22,Math.min(H-12,p[1]-10));ctx.strokeStyle='#7dd3fc';ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(x,y-5);ctx.stroke();ctx.fillStyle='#0d2537';ctx.fillRect(x-5,y-16,tw+10,22);ctx.fillStyle='#b6f5ff';ctx.fillText(label,x,y);}
+ ctx.fillStyle='#a8c4d5';ctx.font='11px system-ui';ctx.fillText('SCHEMATIC • NOT TO SCALE',10,H-12);
+}
+function requestScene(){if(!frame)frame=requestAnimationFrame(drawScene)}
+function pickScene(x,y){let best=null,bz=-Infinity;for(const f of hitPolys){const p=f.pts;for(let i=1;i<p.length-1;i++){const [a,b,c]=[p[0],p[i],p[i+1]],det=(b[1]-c[1])*(a[0]-c[0])+(c[0]-b[0])*(a[1]-c[1]);if(Math.abs(det)<1e-8)continue;const u=((b[1]-c[1])*(x-c[0])+(c[0]-b[0])*(y-c[1]))/det,v=((c[1]-a[1])*(x-c[0])+(a[0]-c[0])*(y-c[1]))/det,w=1-u-v;if(u>=0&&v>=0&&w>=0){const d=u*a[2]+v*b[2]+w*c[2];if(d>bz){bz=d;best=f.g}}}}if(best&&SYSTEMS[best])selectSystem(best)}
+canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY]);drag={x:e.clientX,y:e.clientY,ox:e.clientX,oy:e.clientY,pan:e.button===2,moved:false,multi:pointers.size>1};if(pointers.size===2){const [a,b]=pointers.values();drag.dist=Math.hypot(a[0]-b[0],a[1]-b[1]);}});
+canvas.addEventListener('pointermove',e=>{if(!drag||!pointers.has(e.pointerId))return;pointers.set(e.pointerId,[e.clientX,e.clientY]);if(pointers.size===2){const [a,b]=pointers.values(),dist=Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1]));model.zoom=Math.max(.55,Math.min(4,model.zoom*dist/Math.max(1,drag.dist||dist)));drag.dist=dist;drag.multi=true;drag.moved=true;requestScene();return;}if(drag.multi)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;if(Math.hypot(e.clientX-drag.ox,e.clientY-drag.oy)>4)drag.moved=true;if(drag.moved){if(drag.pan){model.pan[0]+=dx;model.pan[1]+=dy}else{model.yaw+=dx*.012;model.pitch=Math.max(-1.2,Math.min(1.4,model.pitch+dy*.01));}requestScene();}});
+canvas.addEventListener('pointerup',e=>{if(drag&&!drag.moved&&!drag.multi&&e.button===0){const r=canvas.getBoundingClientRect();pickScene(e.clientX-r.left,e.clientY-r.top);}pointers.delete(e.pointerId);if(!pointers.size)drag=null;});
+canvas.addEventListener('pointercancel',e=>{pointers.delete(e.pointerId);if(!pointers.size)drag=null;});canvas.oncontextmenu=e=>e.preventDefault();
+canvas.addEventListener('wheel',e=>{e.preventDefault();model.zoom=Math.max(.55,Math.min(4,model.zoom*Math.exp(-e.deltaY*.001)));requestScene()},{passive:false});
+canvas.onkeydown=e=>{const keys=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','-'];if(!keys.includes(e.key))return;e.preventDefault();if(e.key==='ArrowLeft')model.yaw-=.2;if(e.key==='ArrowRight')model.yaw+=.2;if(e.key==='ArrowUp')model.pitch=Math.min(1.4,model.pitch+.15);if(e.key==='ArrowDown')model.pitch=Math.max(-1.2,model.pitch-.15);if(e.key==='+'||e.key==='-')model.zoom=Math.max(.55,Math.min(4,model.zoom*(e.key==='+'?1.2:1/1.2)));requestScene()};
+new ResizeObserver(requestScene).observe(canvas);
+</script><script>const $=id=>document.getElementById(id), KEY='maintenance-hub-v2', names={home:'Home',car_1:'2017 Honda Accord',car_2:'2023 Hyundai Tucson Limited'};
+const HONDA={engineoil:['Code A / B; at least annually if no reminder',365],tirerotate:['Maintenance Minder code 1',0],enginefilter:['Maintenance Minder code 2; 15,000 mi if dusty driving',0],cabinfilter:['Maintenance Minder code 2; follow manual for severe conditions',0],belt:['Maintenance Minder code 2 (inspect)',0],transmission:['Maintenance Minder code 3; transmission varies',0],spark:['Maintenance Minder code 4',0],timing:['Code 4: V6 timing belt / water pump only; verify engine',0],valve:['Maintenance Minder code 4; consult manual',0],coolant:['Maintenance Minder code 5',0],brakefluid:['Every 3 years (2017 Accord sedan guide)',1095],brakepads:['Maintenance Minder code B',0],brakelines:['Maintenance Minder code B',0],axles:['Maintenance Minder code B',0],steering:['Maintenance Minder code B',0],suspension:['Maintenance Minder code B',0],exhaust:['Maintenance Minder code B',0],fuel:['Maintenance Minder code B',0]};
+const TUCSON_NORMAL={engineoil:['Oil & filter: 8,000 mi or 12 months, whichever first (normal)',365,8000],tirerotate:['Rotate every 8,000 mi or 12 months; sooner if wear',365,8000],enginefilter:['Inspect every 8,000 mi / 12 months; replace every 24,000 mi / 36 months',1095,24000],brakefluid:['Inspect every 8,000 mi / 12 months; replace at 48,000 mi / 48 months',1460,48000],spark:['Replace at 96,000 mi under normal schedule',0,96000],coolant:['First at 120,000 mi or 120 months, then 24,000 mi or 24 months',0,0],belt:['First inspect 48,000 mi or 72 months; then 8,000 mi / 12 months',0,0],brakepads:['Inspect each 8,000 mi / 12 months; earlier if symptoms',365,8000]};
+function catalog(asset){if(asset==='home')return HOME;return CAR.map(t=>{const key=t.id.slice(4),h=asset==='car_1'&&HONDA[key],p=state.profiles[asset]?.powertrain||'unknown';let out={...t,src:t.src==='manual'?(asset==='car_1'?'hmanual':'hman'):t.src};if(h){out.interval=h[0];out.days=h[1];out.src='honda';if(p==='hybrid'){out.src='hhybrid';if(key==='timing'||key==='belt'){out.interval='Check hybrid-specific manual; not a V6 timing-belt item';out.days=0;}if(key==='brakefluid')out.interval='Every 3 years (2017 hybrid guide)';}if(key==='timing'&&p==='four'){out.interval='Four-cylinder: verify timing chain inspection in manual; no V6 belt schedule';out.days=0;}}if(asset==='car_2'&&!t.days){out.interval=t.optional?'If fitted · verify 2023 Tucson powertrain/manual':'2023 Tucson manual · normal/severe schedule';
+ if(key==='engineoil'&&p==='unknown')out.interval='2.5L gas guide: normal 8,000 mi / 12 mo; severe 5,000 mi / 6 mo. Confirm powertrain and usage.';
+ if(p==='gasfwd'||p==='gasawd'){const condition=state.profiles.car_2.condition;if(condition==='normal'&&TUCSON_NORMAL[key]){const [interval,days,miles]=TUCSON_NORMAL[key];Object.assign(out,{interval,days,miles,src:'tucsonGas'})}else if(condition==='severe'&&key==='engineoil')Object.assign(out,{interval:'Severe schedule: 5,000 mi or 6 months, whichever first; confirm manual',days:182,miles:5000,src:'tucsonSevere'});else if(condition==='severe'&&key==='transmission')Object.assign(out,{interval:'Severe automatic transmission schedule: 60,000 mi; confirm applicable conditions',miles:60000,src:'tucsonSevere'});}
+ }return out;})}
+const fresh=()=>({version:2,tasks:[],history:[],notes:'',profiles:{car_1:{mileage:null,powertrain:'unknown',condition:'unknown'},car_2:{mileage:null,powertrain:'unknown',condition:'unknown'}}});
+let state=fresh(),tab='dashboard',asset='home',view='library',detailItem=null,editing=null,logTask=null,toastTimer;
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const addDays=(iso,n)=>{if(!iso)return '';const [y,m,d]=iso.split('-').map(Number),dt=new Date(y,m-1,d+n,12);return dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0')};
+const id=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2),isAsset=a=>Object.hasOwn(names,a);
+const clean=(v,n=200)=>typeof v==='string'?v.trim().slice(0,n):'';
+const integer=(v,min,max)=>v!==null&&v!==''&&Number.isInteger(Number(v))&&+v>=min&&+v<=max?+v:null;
+const dateOk=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v+'T12:00:00Z').toISOString().slice(0,10)===v;
+function safeLink(v){try{const u=new URL(v);return ['https:','http:'].includes(u.protocol)&&!u.username&&!u.password?u.href.slice(0,2048):''}catch{return ''}}
+function normalize(raw){if(!raw||raw.version!==2||!Array.isArray(raw.tasks)||!Array.isArray(raw.history)||raw.tasks.length>5000||raw.history.length>20000)throw Error('Not a valid Maintenance Hub backup.');const out=fresh(),seen=new Set();out.notes=typeof raw.notes==='string'?raw.notes.slice(0,100000):'';for(const a of ['car_1','car_2']){const p=raw.profiles?.[a]||{};out.profiles[a]={mileage:integer(p.mileage,0,9999999),powertrain:clean(p.powertrain,40)||'unknown',condition:['normal','severe','unknown'].includes(p.condition)?p.condition:'unknown'}}
+for(const t of raw.tasks){if(!t||!isAsset(t.asset)||!clean(t.id,100)||!clean(t.title,130)||seen.has(t.id))throw Error('Invalid or duplicate task.');seen.add(t.id);out.tasks.push({id:clean(t.id,100),template:clean(t.template,100),asset:t.asset,title:clean(t.title,130),date:dateOk(t.date)?t.date:'',days:integer(t.days,1,36500),mile:t.asset==='home'?null:integer(t.mile,0,9999999),everyMile:t.asset==='home'?null:integer(t.everyMile,1,999999),part:safeLink(t.part),guide:safeLink(t.guide),done:!!t.done})}
+for(const h of raw.history){if(!h||!isAsset(h.asset)||!clean(h.title,130)||!dateOk(h.date))throw Error('Invalid service history.');out.history.push({asset:h.asset,title:clean(h.title,130),date:h.date,mileage:integer(h.mileage,0,9999999),cost:typeof h.cost==='number'&&Number.isFinite(h.cost)&&h.cost>=0&&h.cost<=999999?h.cost:null,notes:clean(h.notes,2000)})}return out;}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));$('save-status').textContent='Saved on this device';return true}catch{$('save-status').textContent='Not saved — export backup';return false}}
+try{const raw=localStorage.getItem(KEY);if(raw)state=normalize(JSON.parse(raw))}catch{$('save-status').textContent='Could not load backup'}
+function toast(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,4000)}
+function el(tag,text='',cls=''){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
+function btn(text,fn,cls=''){const b=el('button',text,cls);b.type='button';b.onclick=fn;return b}
+function link(text,href){const a=el('a',text);a.href=safeLink(href);a.target='_blank';a.rel='noopener noreferrer';return a}
+function replace(container,...children){container.replaceChildren(...children)}
+function taskStatus(t){if(t.done)return 'completed';const p=state.profiles[t.asset]?.mileage,now=t.date&&t.date<=today()||t.mile!==null&&p!==null&&p!==undefined&&p>=t.mile;if(now)return 'now';if(t.date&&t.date<=addDays(today(),14)||t.mile!==null&&p!==null&&p!==undefined&&t.mile-p<=500)return 'soon';return 'later'}
+function templateFor(t){return catalog(t.asset).find(x=>x.id===t.template)}
+function listed(t){return state.tasks.some(x=>x.asset===asset&&x.template===t.id)}
+function taskCard(t,withAsset=false){const c=el('div','','task'),r=el('div','','row between'),title=el('div',t.title,'name');r.append(title,el('span',({now:'Due now',soon:'Due soon',later:'Scheduled',completed:'Completed'})[taskStatus(t)],'badge '+(taskStatus(t)==='now'?'warn':taskStatus(t)==='completed'?'green':'')));c.append(r);const descr=[withAsset?names[t.asset]:'',t.date?'Date: '+t.date:'',t.mile!==null?'Odometer: '+t.mile.toLocaleString()+' mi':'',t.days?'Every '+t.days+' days':'',t.everyMile?'Every '+t.everyMile.toLocaleString()+' mi':''].filter(Boolean).join(' · ');c.append(el('p',descr||'No date or mileage set','interval'));const actions=el('div','','row');if(!t.done)actions.append(btn('Record done',()=>openLog(t),'good'));else actions.append(btn('Reopen',()=>{t.done=false;save();renderCurrent()}));actions.append(btn('Edit',()=>openTask(null,t.asset,t)));const template=templateFor(t);if(template)actions.append(btn('3D / details',()=>{go(t.asset);openDetail(template)}));if(t.part)actions.append(link('Part',t.part));if(t.guide)actions.append(link('Guide',t.guide));actions.append(btn('Remove',()=>{if(confirm('Remove this maintenance reminder? Service history stays saved.')){state.tasks=state.tasks.filter(x=>x.id!==t.id);save();renderCurrent()}},'danger'));c.append(actions);return c}
+function listTasks(parent,items,withAsset=false){replace(parent,...(items.length?items.map(t=>taskCard(t,withAsset)):[el('div','Nothing here yet. Add a check from the library.','empty')]))}
+function renderDash(){const tasks=state.tasks,now=tasks.filter(t=>taskStatus(t)==='now'),soon=tasks.filter(t=>taskStatus(t)==='soon');$('due-count').textContent=now.length;$('soon-count').textContent=soon.length;$('done-count').textContent=state.history.length;listTasks($('due-list'),now,true);listTasks($('soon-list'),soon,true);const tiles=Object.keys(names).map(a=>{const c=el('article','','card asset-tile');c.append(el('strong',names[a]),el('p',a==='home'?HOME.length+' house maintenance checks':CAR.length+' vehicle checks · '+(state.profiles[a].mileage===null?'Enter odometer':state.profiles[a].mileage.toLocaleString()+' mi'),'help'),el('p',tasks.filter(t=>t.asset===a&&!t.done).length+' active reminders','muted'),btn('Open '+(a==='home'?'house':a==='car_1'?'Accord':'Tucson'),()=>go(a),'primary'));return c});replace($('assets'),...tiles)}
+function go(t){tab=t;document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));$('view-dashboard').hidden=t!=='dashboard';$('view-scratchpad').hidden=t!=='scratchpad';$('view-asset').hidden=!isAsset(t);if(isAsset(t)){asset=t;view='library';model.asset=t;model.cut=true;model.focus='';model.part='';model.isolated=false;model.yaw=.68;model.pitch=.62;model.zoom=1;model.pan=[0,0];$('search').value='';$('type-filter').value='';setupAsset();renderActive()}else if(t==='dashboard')renderDash();else renderNotes();window.scrollTo({top:0,behavior:'instant'});}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>go(b.dataset.tab));document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+function setupAsset(){$('asset-title').textContent=names[asset];$('asset-desc').textContent=asset==='home'?'Maintenance by room and system · choose the equipment you actually have.':'Model-specific check library · select your actual engine/drivetrain and enter current mileage.';$('vehicle-profile').hidden=asset==='home';const systems=[...new Set(catalog(asset).map(t=>t.system))];replace($('system-filter'),new Option('All systems',''),...systems.map(k=>new Option(SYSTEMS[k],k)));replace($('systems'),btn('All parts',()=>selectSystem('')),...systems.map(k=>btn(SYSTEMS[k],()=>selectSystem(k))));Array.from($('systems').children).forEach((b,i)=>{b.dataset.system=i?systems[i-1]:''});if(asset!=='home'){const p=state.profiles[asset];$('odometer').value=p.mileage??'';const options=asset==='car_1'?[['unknown','Select engine (if known)'],['four','2.4L four-cylinder'],['v6','3.5L V6'],['hybrid','Hybrid'],['other','Other / not sure']]:[['unknown','Select powertrain (if known)'],['gasfwd','Gasoline FWD'],['gasawd','Gasoline AWD'],['hybrid','Hybrid'],['phev','Plug-in hybrid']];replace($('powertrain'),...options.map(([v,l])=>new Option(l,v)));$('powertrain').value=options.some(x=>x[0]===p.powertrain)?p.powertrain:'unknown';$('condition').value=p.condition;$('manual-link').href=SOURCES[asset==='car_1'?(p.powertrain==='hybrid'?'hhybrid':'honda'):'hyundai'][1];$('manual-link').textContent=asset==='car_1'?'Honda Maintenance Minder guide':'Hyundai factory schedule';$('vehicle-hint').textContent=asset==='car_1'?'2017 Accord sedan guide: use Maintenance Minder codes; oil service at least yearly if no message, brake fluid every 3 years. V6 has a timing belt; verify your engine. Hybrid/coupe variants may differ.':'2023 Tucson Limited exists in gasoline, hybrid and plug-in variants. Select the correct powertrain and usage. Gasoline 2.5L normal/severe oil intervals and selected normal service intervals come from the manufacturer’s 2023 manual; hybrid/PHEV use their own schedules.';renderMileage();}
+}
+function renderMileage(){if(asset!=='home'){const p=state.profiles[asset];$('mileage-state').textContent=p.mileage===null?'Mileage not entered':p.mileage.toLocaleString()+' miles'}}
+$('save-profile').onclick=()=>{if(asset==='home')return;const p=state.profiles[asset],v=$('odometer').value;const n=integer(v,0,9999999);if(v!==''&&n===null)return toast('Enter a valid whole-number odometer.');if(p.mileage!==null&&n!==null&&n<p.mileage&&!confirm('This odometer is lower than the previous value. Save the correction?'))return;p.mileage=n;p.powertrain=$('powertrain').value;p.condition=$('condition').value;save();renderMileage();$('manual-link').href=SOURCES[asset==='car_1'?(p.powertrain==='hybrid'?'hhybrid':'honda'):'hyundai'][1];renderActive();toast('Vehicle profile saved')};
+function selectSystem(k){model.focus=k;model.part='';model.isolated=false;$('system-filter').value=k;view='library';renderActive();requestScene()}
+function modelUI(){ $('component-name').textContent=model.part?(catalog(asset).find(t=>t.id===model.part)?.title||'Part close-up'):'System cutaway'; $('cut').disabled=!!model.part;for(const b of $('systems').children)b.setAttribute('aria-pressed',String(b.dataset.system===model.focus));$('cut').setAttribute('aria-pressed',String(model.cut));$('cut').textContent=model.cut?'Cutaway':'Exterior';$('isolate').setAttribute('aria-pressed',String(model.isolated));$('isolate').disabled=!model.focus||!!model.part;requestScene()}
+$('cut').onclick=()=>{model.cut=!model.cut;modelUI()};$('isolate').onclick=()=>{model.isolated=!model.isolated;model.zoom=1;model.pan=[0,0];modelUI()};$('zoom-in').onclick=()=>{model.zoom=Math.min(4,model.zoom*1.22);requestScene()};$('zoom-out').onclick=()=>{model.zoom=Math.max(.55,model.zoom/1.22);requestScene()};$('reset-camera').onclick=()=>{Object.assign(model,{yaw:.68,pitch:.62,zoom:1,pan:[0,0],isolated:false,cut:true,part:''});modelUI()};
+$('system-filter').onchange=()=>selectSystem($('system-filter').value);$('search').oninput=()=>renderLibrary();$('type-filter').onchange=()=>renderLibrary();$('show-library').onclick=()=>{view='library';renderActive()};$('show-scheduled').onclick=()=>{view='scheduled';renderActive()};
+function renderActive(){if(!isAsset(tab))return;$('library-panel').hidden=view!=='library';$('scheduled-panel').hidden=view!=='scheduled';$('show-library').setAttribute('aria-pressed',String(view==='library'));$('show-scheduled').setAttribute('aria-pressed',String(view==='scheduled'));$('scheduled-count').textContent=state.tasks.filter(t=>t.asset===asset&&!t.done).length;renderLibrary();const list=state.tasks.filter(t=>t.asset===asset).sort((a,b)=>(a.done-b.done)||(a.date||'9999').localeCompare(b.date||'9999'));listTasks($('scheduled-list'),list);modelUI()}
+function renderLibrary(){const all=catalog(asset),q=$('search').value.toLowerCase().trim(),sys=$('system-filter').value,type=$('type-filter').value;const found=all.filter(t=>(!sys||t.system===sys)&&(!q||[t.title,t.interval,t.action,SYSTEMS[t.system],t.optional].join(' ').toLowerCase().includes(q))&&(!type||type==='routine'&&t.days>0||type==='pro'&&t.pro||type==='optional'&&t.optional));$('library-count').textContent=found.length+' / '+all.length;const fragment=document.createDocumentFragment();let prev='';for(const t of found){if(t.system!==prev){fragment.append(el('div',SYSTEMS[t.system],'group-title'));prev=t.system;}const c=el('div','','task'),r=el('div','','row between');r.append(el('span',t.title,'name'));if(listed(t))r.append(el('span','Tracked','badge green'));c.append(r,el('p',t.interval,'interval'));if(t.optional||t.pro)c.append(el('p',[t.optional,t.pro?'Qualified service':''].filter(Boolean).join(' · '),'help'));const row=el('div','','row');row.append(btn('Details / 3D',()=>openDetail(t)),btn(listed(t)?'View reminder':'+ Schedule',()=>{if(listed(t)){view='scheduled';renderActive()}else openTask(t,asset)},listed(t)?'':'good'));c.append(row);fragment.append(c);}replace($('library-list'),found.length?fragment:el('div','No checks match. Try all systems or a shorter search.','empty'))}
+function openDetail(t){detailItem=t;$('detail-name').textContent=t.title;const c=$('detail-content');replace(c,el('p',SYSTEMS[t.system]+' · '+t.interval,'badge'),el('p',t.action),el('p',t.pro?'Qualified technician recommended. Do not use this schematic as a repair procedure.':'Inspection reminder — follow your equipment manual.','help'));if(t.optional)c.append(el('p','Only applicable: '+t.optional,'badge warn'));const s=SOURCES[t.src];if(s)c.append(link('Reference: '+s[0],s[1]));if(asset==='car_2')c.append(link('2023 Hyundai manuals / warranty resources',SOURCES.hman[1]),link('2023 gasoline chapter 9 (confirm your powertrain)',SOURCES.tucsonGas[1]));else if(asset==='car_1')c.append(link('Accord coupe schedule',SOURCES.hcoupe[1]),link('Accord Hybrid schedule',SOURCES.hhybrid[1]));$('detail-schedule').textContent=listed(t)?'View reminder':'Schedule this check';$('detail-dialog').showModal()}
+$('detail-view').onclick=()=>{$('detail-dialog').close();selectSystem(detailItem.system);const key=detailItem.id.replace(/^(home|car)-/,'');if(['filter','enginefilter','cabinfilter','waterfilter','fridgefilter','hood','smoke-test','smoke-batt','smoke-age','co-test','co-age','tank','anode','tankless','lint','dryervent','tirepressure','tiretread','tirerotate','spare','alignment','brakepads','engineoil','battery','coolantlevel','coolant','radiator'].includes(key)){model.part=detailItem.id;model.zoom=1;model.pan=[0,0];}model.cut=detailItem.system!=='roof'&&detailItem.system!=='body';modelUI();$('scene').scrollIntoView({block:'center'})};
+$('detail-schedule').onclick=()=>{$('detail-dialog').close();if(listed(detailItem)){view='scheduled';renderActive()}else openTask(detailItem,asset)};
+function applyTaskAsset(){const isHome=$('task-asset').value==='home';document.querySelectorAll('.mileage').forEach(e=>e.hidden=isHome);if(isHome){$('task-mile').value='';$('task-every-mile').value='';}}
+$('task-asset').onchange=applyTaskAsset;$('task-mile').onchange=()=>{const n=$('task-mile').dataset.suggestedMiles;if(n&&$('task-mile').value&&!$('task-every-mile').value)$('task-every-mile').value=n;};
+function openTask(t,a,prior=null){editing=prior;const form=$('task-form');form.reset();form.dataset.template=prior?.template||t?.id||'';$('task-heading').textContent=prior?'Edit maintenance item':'Schedule a check';$('task-asset').value=a;$('task-asset').disabled=!!prior||!!t;$('task-title').value=prior?.title||t?.title||'';$('task-date').value=prior?prior.date:(t?.days?today():'');$('task-days').value=prior?prior.days??'':t?.days||'';$('task-mile').value=prior?.mile??'';$('task-every-mile').value=prior?.everyMile??''; $('task-mile').dataset.suggestedMiles=t?.miles||''; $('task-mile').placeholder=t?.miles?'Enter first due miles; repeat '+t.miles.toLocaleString():'Optional';$('task-part').value=prior?.part||'';$('task-guide').value=prior?.guide||'';$('task-hint').textContent=t?t.interval+' · The first review defaults to today when a check has repeat days. Set the actual next due date or odometer; clear recurrence to track as-needed.':'Choose date and/or mileage; repeat intervals are optional. Leave blank for an as-needed task.';$('task-error').textContent='';applyTaskAsset();$('task-dialog').showModal()}
+$('dash-add').onclick=()=>openTask(null,'home');$('asset-new').onclick=()=>openTask(null,asset);
+$('task-form').onsubmit=e=>{e.preventDefault();const v=k=>$(k).value,a=$('task-asset').value,d=v('task-date'),mile=integer(v('task-mile'),0,9999999),days=integer(v('task-days'),1,36500),everyMile=integer(v('task-every-mile'),1,999999),title=clean(v('task-title'),130);if(!title)return $('task-error').textContent='Enter a task title.';if(d&&!dateOk(d))return $('task-error').textContent='Enter valid due date.';if((v('task-mile')&&mile===null)||(v('task-days')&&days===null)||(v('task-every-mile')&&everyMile===null))return $('task-error').textContent='Check date and intervals.';if(everyMile!==null&&mile===null)return $('task-error').textContent='Enter first due odometer for mileage recurrence.';if(days!==null&&!d)return $('task-error').textContent='Enter the first due date for date recurrence, or clear repeat days.';const row={id:editing?.id||id(),asset:a,template:e.target.dataset.template,title,date:d,days,mile:a==='home'?null:mile,everyMile:a==='home'?null:everyMile,part:safeLink(v('task-part')),guide:safeLink(v('task-guide')),done:editing?.done||false};if(editing)state.tasks=state.tasks.map(x=>x.id===editing.id?row:x);else if(row.template&&state.tasks.some(x=>x.asset===a&&x.template===row.template))return $('task-error').textContent='Already tracked on this asset.';else state.tasks.push(row);save();$('task-dialog').close();if(isAsset(tab)){view='scheduled';renderActive()}else renderDash();toast('Maintenance reminder saved')};
+const starterKeys={home:['filter','smoke-test','co-test','gfci','leaks','dryervent','roof','gutters','exting'],car_1:['tirepressure','tiretread','oillevel','coolantlevel','lights','washer','recalls'],car_2:['tirepressure','tiretread','oillevel','coolantlevel','lights','washer','recalls']};
+$('starter').onclick=()=>{const prefix=asset==='home'?'home-':'car-',rows=catalog(asset).filter(t=>starterKeys[asset].includes(t.id.slice(prefix.length))&&!listed(t));if(!rows.length)return toast('Basic reminders already tracked.');if(!confirm('Add '+rows.length+' basic inspection reminders due today? No service history will be assumed.'))return;for(const t of rows)state.tasks.push({id:id(),asset,template:t.id,title:t.title,date:today(),days:t.days||null,mile:null,everyMile:null,part:'',guide:'',done:false});save();view='scheduled';renderActive();toast('Added '+rows.length+' reminders for review')};
+function openLog(t){logTask=t;$('log-form').reset();$('log-heading').textContent='Record: '+t.title;$('log-date').value=today();$('log-mile-label').hidden=t.asset==='home';$('log-mile').value=state.profiles[t.asset]?.mileage??'';$('log-hint').textContent=t.days||t.everyMile?'The next due date/mileage will be calculated from the real service record, not an assumed date.':'This will mark the reminder completed; your history will be preserved.';$('log-error').textContent='';$('log-dialog').showModal()}
+$('log-form').onsubmit=e=>{e.preventDefault();const t=logTask,d=$('log-date').value,m=t.asset==='home'?null:integer($('log-mile').value,0,9999999),cost=$('log-cost').value===''?null:Number($('log-cost').value);if(!dateOk(d)||d>today())return $('log-error').textContent='Enter a service date no later than today.';if(t.everyMile&&m===null)return $('log-error').textContent='Enter the service odometer for mileage recurrence.';if(cost!==null&&(!Number.isFinite(cost)||cost<0))return $('log-error').textContent='Enter a valid cost.';state.history.push({asset:t.asset,title:t.title,date:d,mileage:m,cost,notes:clean($('log-notes').value,2000)});if(t.days||t.everyMile){t.date=t.days?addDays(d,t.days):'';t.mile=t.everyMile?m+t.everyMile:null;t.done=false;}else t.done=true;if(m!==null&&state.profiles[t.asset]&&(state.profiles[t.asset].mileage===null||m>state.profiles[t.asset].mileage))state.profiles[t.asset].mileage=m;save();$('log-dialog').close();renderCurrent();toast('Service recorded')};
+function renderNotes(){$('scratchpad-area').value=state.notes;renderHistory()}
+function renderHistory(){const filter=$('history-filter').value,items=state.history.filter(h=>!filter||h.asset===filter).slice().sort((a,b)=>b.date.localeCompare(a.date));replace($('history'),...(items.length?items.map(h=>{const c=el('div','','history-row');c.append(el('strong',h.title),el('p',[names[h.asset],h.date,h.mileage!==null?h.mileage.toLocaleString()+' mi':'',h.cost!==null?'$'+h.cost.toFixed(2):''].filter(Boolean).join(' · '),'help'));if(h.notes)c.append(el('p',h.notes));return c;}):[el('div','No service has been recorded yet.','empty')]))}
+$('history-filter').onchange=renderHistory;$('save-notes').onclick=()=>{state.notes=$('scratchpad-area').value.slice(0,100000);save();toast('Scratchpad saved')};
+$('export').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'})),a=el('a');a.href=url;a.download='maintenance-hub-backup-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+$('import').onclick=()=>$('import-file').click();$('import-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{if(f.size>10e6)throw Error('Choose a backup under 10 MB.');const data=normalize(JSON.parse(await f.text()));if(!confirm('Replace local maintenance records with this backup? Export your current records first if needed.'))return;state=data;save();renderCurrent();toast('Backup imported')}catch(err){toast(err.message)}};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).close());
+function renderCurrent(){if(tab==='dashboard')renderDash();else if(tab==='scratchpad')renderNotes();else{renderMileage();renderActive()}}
+renderDash();
+</script></body></html>
